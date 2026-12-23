@@ -131,7 +131,11 @@ pub use control::{ControlRequest, ControlResponse};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
 #[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
+#[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 pub use state::UiState;
 
 const TOAST_SECONDS: f64 = 1.4;
@@ -298,6 +302,10 @@ pub struct TayfApp {
     /// Warsha assistant: the in-app AI chat panel, and how to open its control channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant_bridge: Option<Box<dyn FnMut() -> Option<warsha_assistant::Bridge>>>,
     pending_screenshots: Vec<PendingShot>,
@@ -426,6 +434,8 @@ impl TayfApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("tayf"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             pending_screenshots: vec![],
@@ -1315,12 +1325,16 @@ impl TayfApp {
         // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
         // right panels and left panel run to the bottom; the bottom bar sits between them).
         panels::topbar::show(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
         panels::library_problem::banner(self, ui);
         panels::strip::show(self, ui);
         #[cfg(not(target_arch = "wasm32"))]
         crate::assistant_panel::show(self, ui);
         egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| docking::show(self, ui));
         self.lights_out(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         panels::second::show(self, &ctx);
         panels::notices::show(self, &ctx);
         panels::dialogs::show(self, &ctx);

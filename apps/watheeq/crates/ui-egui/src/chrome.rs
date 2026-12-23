@@ -216,8 +216,6 @@ pub fn tab_strip(app: &mut WatheeqApp, ui: &mut egui::Ui) {
                     if icons::button(ui, "circle-help", button, false, tl!("Keyboard shortcuts")).clicked() {
                         app.dialog = Some(Dialog::Shortcuts);
                     }
-                    #[cfg(not(target_arch = "wasm32"))]
-                    crate::assistant_panel::button(app, ui, button);
                     // One click to the community, from anywhere in the app.
                     if widgets::ghost_button_sized(ui, "messages-square", "Discord", tab_h).on_hover_text(watheeq_engine::links::DISCORD).clicked() {
                         app.execute("help.discord");

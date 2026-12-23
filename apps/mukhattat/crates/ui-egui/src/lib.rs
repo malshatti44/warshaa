@@ -53,7 +53,11 @@ pub use control::{ControlRequest, ControlResponse, PendingReply};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
 #[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
+#[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 
 /// The host storage key for [`CadApp::prefs_json`].
 pub const PREFS_KEY: &str = "mukhattat.prefs";
@@ -195,6 +199,10 @@ pub struct CadApp {
     /// Warsha assistant: the in-app AI chat panel, and how to open its control channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant_bridge: Option<Box<dyn FnMut() -> Option<warsha_assistant::Bridge>>>,
     pending_shots: Vec<(u64, Option<String>, std::sync::mpsc::Sender<Value>, f64)>,
@@ -243,6 +251,8 @@ impl CadApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("mukhattat"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             pending_shots: Vec::new(),
@@ -497,7 +507,10 @@ impl CadApp {
         let t0 = now_ms();
         control::begin_frame(ui.ctx());
         let t = theme::Tokens::get();
-        chrome::title_and_toolbar(self, ui);
+        chrome::title_row(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
+        chrome::toolbar(self, ui);
         if self.ui.in_window_menu {
             menus::menu_bar(self, ui);
         }
@@ -517,6 +530,8 @@ impl CadApp {
                 chrome::start_page(self, ui);
             }
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         dialogs::show(self, ui.ctx());
         palettes::patterns::prompt_picker(self, ui.ctx());
         closing::prompt(self, ui.ctx());

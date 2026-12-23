@@ -81,6 +81,7 @@ impl eframe::App for App {
     }
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         follow_desktop(raw, self.desktop_theme.current());
+        self.cad.suite.filter_input(ctx, raw);
         self.cad.raw_input_hook(raw);
         mukhattat_ui_egui::cmdline::capture_tab(ctx, raw);
     }
@@ -306,6 +307,7 @@ fn main() -> eframe::Result {
                 app.enable_autosave(&dir.join("autosave"));
             }
             app.integrated_titlebar = cfg!(target_os = "macos");
+            let home = files.is_empty() && !sample && control_port.is_none();
             if surface.present_mode == eframe::wgpu::PresentMode::AutoNoVsync {
                 app.frame_cap = Some(mukhattat_ui_egui::gpu::FrameCap::new(240));
             }
@@ -316,6 +318,8 @@ fn main() -> eframe::Result {
             let (control_tx, control_rx) = control_server::channel_pair();
             app = app.with_control(control_rx);
             app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+            // The suite bar, and the start screen when nothing was asked to open.
+            app.suite.enable(&cc.egui_ctx, home);
             if let Some(port) = control_port {
                 control_server::start_with(port, control_tx, cc.egui_ctx.clone());
             }

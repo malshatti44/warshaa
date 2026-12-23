@@ -40,18 +40,3 @@ pub fn show(app: &mut WordApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn button(app: &mut WordApp, ui: &mut egui::Ui) {
-    let t = crate::theme::Tokens::get(ui.ctx());
-    let ar = Some(i18n::current()) == arabic();
-    let (label, tip) = if ar {
-        ("المساعد", "مساعد ورشة: اطلب ما تريد، وهو ينفّذه في التطبيق")
-    } else {
-        ("Assistant", "Warsha Assistant: ask, and it does it in the app")
-    };
-    let b = egui::Button::new(egui::RichText::new(label).color(t.text).font(crate::theme::medium(11.5))).frame(false).selected(app.assistant.open);
-    if ui.add(b).on_hover_text(tip).clicked() {
-        app.assistant.toggle();
-    }
-}

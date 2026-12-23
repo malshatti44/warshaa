@@ -45,7 +45,8 @@ impl eframe::App for App {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
         }
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.0.suite.filter_input(ctx, raw);
         self.0.raw_input_hook(raw);
         // Files dropped on the window open as workbooks.
         for f in std::mem::take(&mut raw.dropped_files) {
@@ -287,7 +288,7 @@ fn main() -> eframe::Result<()> {
     let mut app = SheetApp::new(session, services());
     app.watch_desktop_theme();
     app.after_engine(); // Show warnings from the sample.
-    let control_port = control_port;
+    let home = files.is_empty() && sample.is_none() && control_port.is_none();
     load_prefs(&mut app);
     // Files named on the command line (a double-click on Windows and Linux) open as File › Open
     // opens them: a password-protected one asks for its password, and errors are shown, not
@@ -342,6 +343,10 @@ fn main() -> eframe::Result<()> {
                 let (control_tx, control_rx) = control_server::channel_pair();
                 app.control_rx = Some(control_rx);
                 app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+                // The suite bar, and the start screen when nothing was asked to open.
+                app.suite.enable(&cc.egui_ctx, home);
+                let recent = app.ui.recent.clone();
+                app.suite.seed_recents(&recent);
                 if let Some(port) = control_port
                     && let Err(e) = control_server::start_with(port, control_tx, cc.egui_ctx.clone())
                 {

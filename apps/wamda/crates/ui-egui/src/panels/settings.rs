@@ -146,7 +146,7 @@ fn page_ui(app: &mut WamdaApp, ui: &mut egui::Ui, page: &Page, cur: &Value, t: &
                                     ui.label(RichText::new(tr("Darker")).color(t.text_dim));
                                     let r = ui.add(egui::Slider::new(&mut x, lo..=hi).show_value(false));
                                     ui.label(RichText::new(tr("Lighter")).color(t.text_dim));
-                                    if ui.small_button("Default").clicked() {
+                                    if ui.small_button(crate::i18n::tr("Default")).clicked() {
                                         acts.push(Act::Set(key.into(), json!(0.0)));
                                     }
                                     if r.changed() {

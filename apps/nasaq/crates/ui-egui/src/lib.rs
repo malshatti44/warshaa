@@ -39,7 +39,11 @@ pub use control::{ControlRequest, ControlResponse};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
 #[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
+#[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 
 pub type ReadFn = Box<dyn Fn(&str) -> Result<Vec<u8>, String>>;
 pub type WriteFn = Box<dyn FnMut(&str, &[u8]) -> Result<(), String>>;
@@ -501,6 +505,10 @@ pub struct DesignApp {
     /// Warsha assistant: the in-app AI chat panel, and how to open its control channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant_bridge: Option<Box<dyn FnMut() -> Option<warsha_assistant::Bridge>>>,
     pending_shots: Vec<(u64, Option<String>, Sender<ControlResponse>, f64)>,
@@ -546,6 +554,8 @@ impl DesignApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("nasaq"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             pending_shots: vec![],
@@ -885,8 +895,14 @@ impl DesignApp {
         if dbg {
             eprintln!("root start {:?}", ui.available_rect_before_wrap());
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut below = ui.max_rect();
         if !presenting {
             chrome::app_bar(self, ui);
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                below = crate::suite_panel::bar(self, ui);
+            }
             if dbg {
                 eprintln!("after app bar {:?}", ui.available_rect_before_wrap());
             }
@@ -998,6 +1014,10 @@ impl DesignApp {
         dock::flyout(self, &ctx);
         dock::floating(self, &ctx);
         story_editor::show(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        if !presenting {
+            crate::suite_panel::home(self, ui, below);
+        }
         dialogs::show(self, &ctx);
         about::show(self, &ctx);
         menus::palette(self, &ctx);

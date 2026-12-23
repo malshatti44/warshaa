@@ -6,8 +6,8 @@
 //!   `WAVE_FORMAT_EXTENSIBLE`, RF64/BW64, BWF `bext`) and AIFF/AIFF-C (big-endian, `sowt`,
 //!   `fl32`/`fl64`) with native readers, and everything else (FLAC, MP3, Ogg Vorbis, AAC/ALAC in
 //!   MP4, CAF, Matroska, ADPCM/A-law/µ-law WAV, ...) through `symphonia`.
-//! * [`encode`] writes WAV/BWF (RF64 above 4 GiB), AIFF / AIFF-C `fl32`, and FLAC (built-in
-//!   encoder), with optional TPDF dither.
+//! * [`encode`] writes WAV/BWF (RF64 above 4 GiB), AIFF / AIFF-C `fl32`, FLAC (built-in
+//!   encoder) and M4A (AAC-LC), with optional TPDF dither.
 //! * [`wav_float_header`] heads a float WAV written while it grows (recording).
 //! * [`peaks`] builds multi-resolution min/max overviews for waveform drawing.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -15,6 +15,7 @@
 mod aiff;
 mod buffer;
 mod flac;
+mod m4a;
 mod pcm;
 pub mod peaks;
 mod symph;
@@ -248,25 +249,27 @@ pub fn decode(bytes: &[u8], ext_hint: Option<&str>) -> Result<(AudioInfo, AudioB
     }
 }
 
-/// Encode `buf` as WAV/BWF, AIFF/AIFF-C or FLAC. Samples are clamped to [-1, 1].
+/// Encode `buf` as WAV/BWF, AIFF/AIFF-C, FLAC or M4A (AAC, mono or stereo). Samples are clamped to [-1, 1].
 pub fn encode(buf: &AudioBuffer, opts: &EncodeOptions) -> Result<Vec<u8>> {
     match opts.format {
         FileFormat::Wav => wav::encode(buf, opts.bit_depth, opts.dither, opts.bwf.as_ref(), false, None),
         FileFormat::Aiff => aiff::encode(buf, opts.bit_depth, opts.dither),
         FileFormat::Flac => flac::encode(buf, opts.bit_depth, opts.dither),
+        FileFormat::Aac => m4a::encode(buf),
         other => Err(AudioError::Unsupported(format!("encoding {other:?} is not supported"))),
     }
 }
 
 /// Formats [`encode`] can write, as the extensions that name them.
-pub const ENCODE_EXTENSIONS: &str = "wav, aif, aiff, flac";
+pub const ENCODE_EXTENSIONS: &str = "wav, aif, aiff, flac, m4a";
 
-/// The format [`encode`] writes for a file extension or format name (`wav`, `aiff`, `flac`, case-insensitive), or `None` when it cannot write it.
+/// The format [`encode`] writes for a file extension or format name (`wav`, `aiff`, `flac`, `m4a`, case-insensitive), or `None` when it cannot write it.
 pub fn encode_format_for(name: &str) -> Option<FileFormat> {
     match name.trim_start_matches('.').to_ascii_lowercase().as_str() {
         "wav" | "wave" | "bwf" => Some(FileFormat::Wav),
         "aif" | "aiff" => Some(FileFormat::Aiff),
         "flac" => Some(FileFormat::Flac),
+        "m4a" | "aac" => Some(FileFormat::Aac),
         _ => None,
     }
 }

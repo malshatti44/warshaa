@@ -11,6 +11,8 @@ pub mod control;
 pub mod credits;
 #[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 pub mod dialogs;
 pub mod fillui;
 /// Arabic interface (تعريب وتطوير: محمد الشطي — malshatti.com).
@@ -37,6 +39,8 @@ use serde_json::{Value, json};
 pub use control::{ControlRequest, ControlResponse};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
+#[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
 
 pub type ReadFn = Box<dyn Fn(&str) -> Result<Vec<u8>, String>>;
 pub type WriteFn = Box<dyn FnMut(&str, &[u8]) -> Result<(), String>>;
@@ -185,6 +189,10 @@ pub struct SlideApp {
     /// Warsha assistant: the in-app AI chat panel, and how to open its control channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant_bridge: Option<Box<dyn FnMut() -> Option<warsha_assistant::Bridge>>>,
     pub dialog: Option<dialogs::Dialog>,
@@ -233,6 +241,8 @@ impl SlideApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("minbar"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             dialog: None,
@@ -365,7 +375,7 @@ impl SlideApp {
             "app.insertPictureDialog" => self.pick_and_insert("picture", "insert.picture"),
             "app.insertAudioDialog" => self.pick_and_insert("audio", "insert.audio"),
             "app.insertVideoDialog" => self.pick_and_insert("video", "insert.video"),
-            "app.saveAsDialog" => self.save_as_dialog("minbar"),
+            "app.saveAsDialog" => self.save_as_dialog("pptx"),
             "app.exportDialog" => self.dialog = Some(dialogs::Dialog::new("export")),
             "app.dialog" => {
                 let d = p.get("id").and_then(Value::as_str).ok_or("missing `id`")?;
@@ -471,7 +481,8 @@ impl SlideApp {
                 Err(e) => self.set_status(e.to_string()),
             }
         } else {
-            self.save_as_dialog("minbar");
+            // PowerPoint's own format, so the file opens anywhere; Save As still offers ours.
+            self.save_as_dialog("pptx");
         }
     }
 
@@ -489,7 +500,7 @@ impl SlideApp {
                 UiRequest::Message { text } => self.set_status(text),
                 UiRequest::PickFile { purpose } => {
                     if purpose == "saveAs" {
-                        self.save_as_dialog("minbar");
+                        self.save_as_dialog("pptx");
                     }
                 }
                 UiRequest::Media { action, shape, ms } => {
@@ -716,6 +727,8 @@ impl SlideApp {
         }
         self.keyboard(&ctx);
         ribbon::title_bar(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
         if self.session.active().is_some() && !self.home_open() {
             ribbon::show(self, ui);
             status::status_bar(self, ui);
@@ -748,6 +761,8 @@ impl SlideApp {
                 }
             }
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         dialogs::show(self, &ctx);
         menus::palette(self, &ctx);
         for url in std::mem::take(&mut self.pending_urls) {

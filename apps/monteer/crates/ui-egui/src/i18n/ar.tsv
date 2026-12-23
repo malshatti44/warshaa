@@ -77,7 +77,7 @@
 	Clear Markers	مسح العلامات
 	Clear Out	مسح الخروج
 	Clear Selected Marker	مسح العلامة المحددة
-	Clip	قص
+	Clip	مقطع
 	Close	إغلاق
 	Close All Other Projects	إغلاق كل المشاريع الأخرى
 	Close All Projects	إغلاق كل المشاريع
@@ -388,7 +388,7 @@
 	Import	استيراد
 	{name} - Edited	{name} - معدّل
 	Full screen	ملء الشاشة
-	Volume	الحجم
+	Volume	مستوى الصوت
 	Master volume: use the Audio Track Mixer	مستوى الصوت الرئيسي: استخدم خلّاط المسارات الصوتية
 	Search	بحث
 	Quick Export	تصدير سريع
@@ -1019,7 +1019,7 @@
 	Level	المستوى
 	Speed {n}%	السرعة {n}%
 	Value	القيمة
-	Velocity	السرعة
+	Velocity	سرعة العزف
 	Default	افتراضي
 	Custom ({n} points)	مخصص ({n} نقاط)
 	Select a graphic clip, or use the Type tool (T) on the Program monitor	حدد مقطع رسم، أو استخدم أداة النص (T) على شاشة البرنامج
@@ -1549,7 +1549,7 @@
 	Crawl Right	زحف لليمين
 	Create folder for imported projects	إنشاء مجلد للمشاريع المستوردة
 	Creative	إبداعي
-	Crop	قص
+	Crop	اقتصاص
 	Crop Less <-> Smooth More	اقتصاص أقل <-> تنعيم أكثر
 	Cross Displacement	إزاحة متقاطعة
 	Cross Dissolve	إذابة متقاطعة
@@ -2016,7 +2016,7 @@
 	Luma Source	مصدر الإضاءة
 	Luma and Chroma	الإضاءة والتشبع اللوني
 	Lumetri Presets	إعدادات Lumetri المسبقة
-	Luminance	الإضاءة
+	Luminance	النصوع
 	Luminance Threshold	عتبة الإضاءة
 	Luminosity	السطوع
 	MB	ميجابايت
@@ -2102,7 +2102,7 @@
 	Movie (audio and video)	فيلم (صوت وفيديو)
 	Multiband Compressor	ضاغط متعدد النطاقات
 	Multichannel Mono Media	وسائط أحادية متعددة القنوات
-	Multiply	ضرب
+	Multiply	مضاعفة
 	Multitap Delay	تأخير متعدد النقرات
 	Music	الموسيقى
 	Mute input during timeline recording	كتم الدخل أثناء التسجيل على الخط الزمني
@@ -3582,3 +3582,14 @@
 	Delete this preset	حذف هذا الإعداد المسبق
 	Hardware decoding: Auto uses the system's video decoder (VideoToolbox on macOS, Media Foundation on Windows, VA-API for H.264 and HEVC on Linux) for the streams it supports, and Monteer's own decoder for everything else or if the hardware fails. Media that is already open keeps its decoder until it is reopened.	فك الترميز بالعتاد: الوضع التلقائي يستخدم وحدة فك ترميز الفيديو في النظام (VideoToolbox على macOS، وMedia Foundation على ويندوز، وVA-API لـ H.264 وHEVC على لينكس) للتدفقات التي تدعمها، ووحدة فك ترميز مونتير الخاصة لكل ما عداها أو عند فشل العتاد. الوسائط المفتوحة مسبقاً تحتفظ بوحدة فك ترميزها حتى يُعاد فتحها.
 	Warsha Assistant: ask, and it does it in the app	مساعد ورشة: اطلب ما تريد، وهو ينفّذه في التطبيق
+	Format:	الصيغة:
+	Depth:	العمق:
+	Path:	المسار:
+	Import into project	استيراد إلى المشروع
+	Replace	استبدال
+	Keep existing file	الاحتفاظ بالملف الموجود
+	Download	تنزيل
+	Natural voices need a one-time download.	تحتاج الأصوات الطبيعية إلى تنزيل لمرة واحدة.
+	Add pause inserts [pause 1s]. Change the number for a longer or shorter pause, e.g. [pause 500ms] or [pause 2s].	«إضافة وقفة» تدرج [pause 1s]. غيّر الرقم لوقفة أطول أو أقصر، مثل [pause 500ms] أو [pause 2s].
+	Add pause	إضافة وقفة
+	Type what you want the voice to say	اكتب ما تريد أن يقوله الصوت

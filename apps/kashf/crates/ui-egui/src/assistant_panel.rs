@@ -36,11 +36,3 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn button(app: &mut SheetApp, ui: &mut egui::Ui) {
-    let b = crate::widgets::small_button(ui, crate::icons::Icon::Script, "Assistant", "Warsha Assistant: ask, and it does it in the app", false);
-    if b.clicked() {
-        app.assistant.toggle();
-    }
-}

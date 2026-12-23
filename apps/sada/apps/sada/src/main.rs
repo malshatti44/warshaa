@@ -81,7 +81,8 @@ impl eframe::App for App {
         };
         set_title(ctx, title);
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.0.suite.filter_input(ctx, raw);
         self.0.raw_input_hook(raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -100,17 +101,7 @@ impl eframe::App for App {
 }
 
 fn open_path(app: &mut SoundApp, p: &str) {
-    let lower = p.to_ascii_lowercase();
-    // ".scraft": sessions from Warsha 2.1 and earlier.
-    let r = if lower.ends_with(".sada") || lower.ends_with(".scraft") {
-        dialogs::run_or_ask(app, "session.open", serde_json::json!({"path": p}))
-    } else if lower.ends_with(".mid") || lower.ends_with(".midi") || lower.ends_with(".smf") {
-        app.run("file.import_midi", serde_json::json!({"path": p}))
-    } else {
-        let at = app.engine.session().edit.selection.start;
-        app.run("file.import_audio", serde_json::json!({"path": p, "at": at}))
-    };
-    if let Err(e) = r {
+    if let Err(e) = sada_ui_egui::suite_panel::open(app, p) {
         log::warn!("{p}: {e}");
     }
 }
@@ -161,6 +152,10 @@ fn services() -> Services {
             let d = match purpose {
                 "session.open" => d.add_filter("Sada Session", &["sada", "scraft"]),
                 "file.import_midi" => d.add_filter("MIDI", &["mid", "midi", "smf"]),
+                // The suite bar's Open: a session, or sound to start from.
+                "" => d
+                    .add_filter("Sessions and sound", &["sada", "scraft", "wav", "aif", "aiff", "flac", "mp3", "ogg", "m4a", "aac", "mid", "midi", "mp4"])
+                    .add_filter("Sada Session", &["sada", "scraft"]),
                 _ => d.add_filter(
                     "Audio",
                     &["wav", "wave", "bwf", "aif", "aiff", "aifc", "flac", "mp3", "ogg", "oga", "m4a", "aac", "mp4", "caf", "mkv", "webm"],
@@ -170,7 +165,15 @@ fn services() -> Services {
         })),
         pick_save: Some(Box::new(|_purpose: &str, default: &str| {
             let path = std::path::Path::new(default);
-            let mut d = rfd::FileDialog::new().add_filter("Sada Session", &["sada", "scraft"]);
+            // A bounce asks for its own kind of file, a session for a session.
+            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("sada").to_ascii_lowercase();
+            let mut d = match ext.as_str() {
+                "wav" => rfd::FileDialog::new().add_filter("WAV", &["wav"]),
+                "flac" => rfd::FileDialog::new().add_filter("FLAC", &["flac"]),
+                "aiff" => rfd::FileDialog::new().add_filter("AIFF", &["aiff", "aif"]),
+                "m4a" => rfd::FileDialog::new().add_filter("M4A", &["m4a"]),
+                _ => rfd::FileDialog::new().add_filter("Sada Session", &["sada", "scraft"]),
+            };
             if let Some(n) = path.file_name().and_then(|n| n.to_str()) {
                 d = d.set_file_name(n);
             }
@@ -260,6 +263,7 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             let player = if no_audio { None } else { Some(sada_playback::Player::new(Arc::new(engine.session().clone()))) };
             let mut app = SoundApp::new(engine, player, services());
+            let home = files.is_empty() && !demo && control_port.is_none();
             app.autosave_dir = prefs_path().and_then(|p| p.parent().map(|d| d.join("Autosave")));
             app.preset_dir = prefs_path().and_then(|p| p.parent().map(|d| d.join("Presets")));
             app.extra.ui_scale = prefs.ui_scale;
@@ -268,6 +272,8 @@ fn main() -> eframe::Result {
             let (control_tx, control_rx) = control_server::channel_pair();
             app = app.with_control(control_rx);
             app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+            // The suite bar, and the start screen when nothing was asked to open.
+            app.suite.enable(&cc.egui_ctx, home);
             if let Some(port) = control_port {
                 control_server::start_with(port, control_tx, cc.egui_ctx.clone());
             }

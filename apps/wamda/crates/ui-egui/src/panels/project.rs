@@ -361,7 +361,10 @@ pub fn show(app: &mut WamdaApp, ui: &mut egui::Ui, rect: Rect) {
         // The details stay inside the panel (a margin on the right), cut short with "…".
         let tx = thumb.max.x + 10.0;
         let max_w = head.max.x - 10.0 - tx;
-        let r = widgets::text_fit(&p, pos2(tx, thumb.min.y + 6.0), Align2::LEFT_CENTER, &it.name, Tokens::semibold(12.0), max_w, t.text);
+        let r = {
+            let _verbatim = crate::i18n::verbatim();
+            widgets::text_fit(&p, pos2(tx, thumb.min.y + 6.0), Align2::LEFT_CENTER, &it.name, Tokens::semibold(12.0), max_w, t.text)
+        };
         app.auto.add("project.details.name", r, &it.name);
         let mut lines = vec![];
         if let Some((w, h)) = it.dimensions() {
@@ -656,6 +659,7 @@ pub fn show(app: &mut WamdaApp, ui: &mut egui::Ui, rect: Rect) {
             true
         };
         if !cell_edit(app, ui, &mut actions, "name", name_rect) {
+            let _verbatim = crate::i18n::verbatim();
             // The selected item's name sits in a light cell with dark text.
             if selected {
                 let g = lp.layout_no_wrap(it.name.clone(), Tokens::ui(12.0), Color32::BLACK);

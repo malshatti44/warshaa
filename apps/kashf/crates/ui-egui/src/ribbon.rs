@@ -129,8 +129,6 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                 if __k.clicked() {
                     app.open_dialog("commandSearch", json!({}));
                 }
-                #[cfg(not(target_arch = "wasm32"))]
-                crate::assistant_panel::button(app, ui);
                 let share = small_button(ui, Icon::Share, "Share", "Share: export or save a copy", true);
                 egui::Popup::menu(&share).show(|ui| {
                     for (label, fmt) in

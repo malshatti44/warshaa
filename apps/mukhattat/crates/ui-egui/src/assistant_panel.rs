@@ -33,12 +33,3 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn button(app: &mut CadApp, ui: &mut egui::Ui) {
-    let t = crate::theme::Tokens::get();
-    let b = egui::Button::new(egui::RichText::new(crate::i18n::t("Assistant")).size(12.5).color(t.text)).frame(false).selected(app.assistant.open);
-    if ui.add(b).on_hover_text(crate::i18n::t("Warsha Assistant: ask, and it does it in the app")).clicked() {
-        app.assistant.toggle();
-    }
-}

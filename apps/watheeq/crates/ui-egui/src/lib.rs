@@ -27,10 +27,14 @@ mod actions_ui;
 mod appearance;
 #[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 pub mod canvas;
 mod chrome;
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
+#[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
 mod combine_grid;
 mod image_pick;
 mod tags_ui;
@@ -448,6 +452,10 @@ pub struct WatheeqApp {
     /// Warsha assistant: the in-app AI chat panel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     pub mode: Mode,
     /// Workspace used for newly opened PDFs; independent of PDF Initial View metadata.
     pub default_mode: Mode,
@@ -811,6 +819,8 @@ impl WatheeqApp {
             active: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("watheeq"),
             mode: Mode::AllTools,
             default_mode: Mode::AllTools,
             view_defaults: Default::default(),
@@ -2394,6 +2404,8 @@ impl eframe::App for WatheeqApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // Before egui reads this frame's wheel input.
         self.scroll_speed.apply(ctx, raw);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.suite.filter_input(ctx, raw);
         if raw.hovered_files.is_empty() && raw.dropped_files.is_empty() {
             return;
         }
@@ -2593,6 +2605,8 @@ impl eframe::App for WatheeqApp {
             return;
         }
         chrome::tab_strip(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
         chrome::mode_bar(self, ui);
         if self.active.is_some() {
             chrome::right_rail(self, ui);
@@ -2623,6 +2637,8 @@ impl eframe::App for WatheeqApp {
             }
         });
         self.process_pending_edits();
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         palette::show(self, &ctx);
         dialogs::show(self, &ctx);
         self.show_progress(&ctx);

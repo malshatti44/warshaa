@@ -198,10 +198,6 @@ pub fn show(app: &mut WamdaApp, ui: &mut egui::Ui, rect: Rect) {
         let _ = app.session.execute("help.discord", json!({}));
     }
     rx = discord.min.x - 6.0;
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        rx = crate::assistant_panel::header_button(app, ui, rx, cy);
-    }
     for (id, icon, tip, cmd) in
         [("hdr-github", Icon::Code, "Wamda on GitHub", "help.github"), ("hdr-web", Icon::Globe, "Wamda on malshatti.com", "help.appPage")]
     {

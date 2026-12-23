@@ -297,5 +297,5 @@ pub fn on_close(app: &mut WamdaApp, p: PanelKind) {
 /// The tab label of viewer `id` ("Composition Intro").
 pub fn title(app: &WamdaApp, id: u32) -> Option<String> {
     let c = comp_of(app, id)?;
-    Some(format!("Composition {}", app.session.project.item(c)?.name))
+    Some(format!("{} {}", crate::i18n::tr("Composition"), app.session.project.item(c)?.name))
 }

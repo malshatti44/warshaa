@@ -469,6 +469,7 @@ fn main() -> eframe::Result {
             // One request channel for the `--control` server and the Warsha assistant's.
             let (control_tx, control_rx) = std::sync::mpsc::channel();
             app = app.with_control(control_rx);
+            let scripted = control.is_some();
             if let Some((port, token, _)) = control {
                 control_server::start_with(port, token, control_tx.clone(), cc.egui_ctx.clone());
             }
@@ -504,6 +505,9 @@ fn main() -> eframe::Result {
             #[cfg(target_os = "linux")]
             tablet::spawn_x11(&app.stylus.feed, display);
             // Paths on the command line (Linux/Windows file associations, `retoush a.psd`).
+            app.suite.enable(&cc.egui_ctx, files.is_empty() && !scripted);
+            let recent = app.ui.recent_files.clone();
+            app.suite.seed_recents(&recent);
             app.open_paths(&files);
             if !unreadable_paths.is_empty() {
                 use retoush_ui_egui::i18n;

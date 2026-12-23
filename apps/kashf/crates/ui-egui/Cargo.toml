@@ -33,6 +33,8 @@ kashf-xlsx = { workspace = true, features = ["test-support"] }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Warsha (ورشة): the in-app AI assistant panel.
 warsha-assistant = { path = "../../../../shared/assistant" }
+# …and the suite bar, the start screen and the links between the apps.
+warsha-suite = { path = "../../../../shared/suite" }
 # The desktop's preferred language for the first-run interface language.
 sys-locale = { workspace = true }
 

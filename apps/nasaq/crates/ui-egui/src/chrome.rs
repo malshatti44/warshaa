@@ -56,11 +56,6 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
                             t.text_dim,
                         );
                         ui.add_space(8.0);
-                        #[cfg(not(target_arch = "wasm32"))]
-                        {
-                            crate::assistant_panel::button(app, ui);
-                            ui.add_space(8.0);
-                        }
                         let current = app.ui.workspace.clone();
                         let shown = crate::i18n::workspace_name(&app.ui.language, &current);
                         crate::menus::menu_button(

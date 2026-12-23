@@ -27,7 +27,8 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.0.logic(ctx);
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.0.suite.filter_input(ctx, raw);
         self.0.raw_input_hook(raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -108,7 +109,17 @@ fn services() -> Services {
             };
             d.pick_file().map(|p| p.to_string_lossy().to_string())
         })),
-        pick_save: Some(Box::new(|name: &str| rfd::FileDialog::new().set_file_name(name).save_file().map(|p| p.to_string_lossy().to_string()))),
+        pick_save: Some(Box::new(|name: &str| {
+            let d = rfd::FileDialog::new().set_file_name(name);
+            // The suggested name's own format first; a deck can be saved in either.
+            let d = match name.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
+                Some("pptx" | "minbar") => d.add_filter("PowerPoint", &["pptx"]).add_filter("Minbar", &["minbar"]),
+                Some("pdf") => d.add_filter("PDF", &["pdf"]),
+                Some("png") => d.add_filter("PNG", &["png"]),
+                _ => d,
+            };
+            d.save_file().map(|p| p.to_string_lossy().to_string())
+        })),
         read: Some(Box::new(|p: &str| std::fs::read(p).map_err(|e| e.to_string()))),
         write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))),
         clipboard_image: Some(Box::new(|| {
@@ -211,10 +222,15 @@ fn main() -> eframe::Result {
                 }
             }
             app.integrated_titlebar = cfg!(target_os = "macos");
+            let home = files.is_empty() && !sample && !show && control_port.is_none();
             // One request channel for the `--control` server and the Warsha assistant's.
             let (control_tx, control_rx) = control_server::channel_pair();
             app = app.with_control(control_rx);
             app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+            // The suite bar, and the start screen when nothing was asked to open.
+            app.suite.enable(&cc.egui_ctx, home);
+            let recent = app.ui.recent.clone();
+            app.suite.seed_recents(&recent);
             if let Some(port) = control_port {
                 control_server::start_with(port, control_tx, cc.egui_ctx.clone());
             }

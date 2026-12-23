@@ -219,23 +219,12 @@ fn app_creator(launch: Launch, graphics: graphics::GraphicsStart, created: Arc<A
             if let Err(e) = session.execute("file.open", json!({"path": p})) {
                 log::error!("{e}");
             }
-        } else if !startup_flag && session.prefs.general.at_startup == "openMostRecent" {
-            // Settings ▸ General ▸ At Startup ▸ Open Most Recent
-            let recent = session.prefs.general.recent_projects.iter().find(|p| std::path::Path::new(p).exists()).cloned();
-            match recent {
-                Some(p) => {
-                    if let Err(e) = session.execute("file.open", json!({"path": p})) {
-                        log::error!("{e}");
-                    }
-                }
-                None => {
-                    let _ = session.execute("file.openDemoProject", json!({}));
-                }
-            }
-        } else if !startup_flag && session.prefs.general.at_startup == "emptyProject" {
-        } else if demo {
+        } else if demo && startup_flag {
+            // Asked for by a flag. Without one nothing opens by itself: the start screen offers
+            // new projects and the recent ones.
             let _ = session.execute("file.openDemoProject", json!({}));
         }
+        let home = files.is_empty() && !startup_flag && control_port.is_none() && recover != Some(true);
         if !media.is_empty() {
             let _ = session.execute("file.import", json!({"paths": media}));
         }
@@ -252,6 +241,9 @@ fn app_creator(launch: Launch, graphics: graphics::GraphicsStart, created: Arc<A
             app.dialog = None;
         }
         app.integrated_titlebar = cfg!(target_os = "macos");
+        app.suite.enable(&cc.egui_ctx, home);
+        let recent = app.session.prefs.general.recent_projects.clone();
+        app.suite.seed_recents(&recent);
         if let Some(rs) = cc.wgpu_render_state.clone()
             && std::env::var_os("MONTEER_CPU_COMPOSITE").is_none()
         {

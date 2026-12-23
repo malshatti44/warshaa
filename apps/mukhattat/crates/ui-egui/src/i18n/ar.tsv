@@ -138,7 +138,7 @@
 	Circumference	المحيط
 	Clear History	مسح السجل
 	Clear	مسح
-	Clip	قص
+	Clip	اقتصاص
 	Clip Viewport	قص منفذ العرض
 	Clipboard	الحافظة
 	Close	إغلاق
@@ -263,7 +263,7 @@
 	Edit Attributes...	تحرير السمات...
 	Edit Text...	تحرير النص...
 	Edit Table Cell	تحرير خلية الجدول
-	Elevation	الارتفاع
+	Elevation	المنسوب
 	Ellipse	شكل بيضاوي
 	Elliptical Arc	قوس إهليلجي
 	Enable Dynamic Input (F12)	تمكين الإدخال الديناميكي (F12)
@@ -737,7 +737,7 @@
 	Reset Palettes	إعادة تعيين اللوحات
 	Restore	استعادة
 	Restore Layer State	استعادة حالة الطبقة
-	Reverse	عكس
+	Reverse	عكس الاتجاه
 	Reverse the order	عكس الترتيب
 	Revision Cloud	سحابة المراجعة
 	Revolve	دوران مجسّم
@@ -1038,7 +1038,7 @@
 	Start, End, Radius	البداية، النهاية، نصف القطر
 	Status	الحالة
 	Status Bar	شريط الحالة
-	Stretch	تمديد
+	Stretch	مط
 	Style: Standard	النمط: قياسي
 	Subtract	طرح
 	Sweep	مسح مجسّم
@@ -1124,7 +1124,7 @@
 	Version 2013	الإصدار 2013
 	Version 2018	الإصدار 2018
 	Version {version}	الإصدار {version}
-	Vertical	عمودي
+	Vertical	رأسي
 	VerticalDistance	المسافة العمودية
 	View	عرض
 	ViewCube	مكعب العرض
@@ -1238,3 +1238,71 @@ menu	Modify	تعديل
 	Run Script...	تشغيل برنامج نصي...
 	Assistant	المساعد
 	Warsha Assistant: ask, and it does it in the app	مساعد ورشة: اطلب ما تريد، وهو ينفّذه في التطبيق
+	Every library linetype is loaded.	كل أنواع الخطوط في المكتبة محمّلة.
+	From File...	من ملف...
+	Current	الحالي
+	Draw new objects with the selected linetype	رسم الكائنات الجديدة بنوع الخط المحدد
+	Global scale factor	معامل المقياس العام
+	Point Size	حجم النقطة
+	Styles	الأنماط
+	New style name	اسم النمط الجديد
+	This drawing has no layouts.	لا توجد تخطيطات في هذا الرسم.
+	Layouts	التخطيطات
+	Printer/plotter	الطابعة/الراسمة
+	PDF on the paper chosen below	PDF على الورق المحدد أدناه
+	Paper size	حجم الورق
+	Orientation	الاتجاه
+	Plot area	منطقة الطباعة
+	Fit to paper	ملاءمة الورق
+	Paper units per drawing unit, or a ratio such as 1:50	وحدات الورق لكل وحدة رسم، أو نسبة مثل 1:50
+	Center the plot	توسيط الطباعة
+	Plot object lineweights	طباعة سماكات خطوط الكائنات
+	Window <	نافذة <
+	Pick the window's corners in the drawing	حدد زاويتي النافذة في الرسم
+	Apply to Layout	تطبيق على التخطيط
+	Save these settings in the layout's page setup	حفظ هذه الإعدادات في إعداد صفحة التخطيط
+	Preview	معاينة
+	The sheet as these settings plot it	الورقة كما ستُطبع بهذه الإعدادات
+	Geometric	هندسي
+	Infer geometric constraints	استنتاج القيود الهندسية
+	Show constraint bars	إظهار أشرطة القيود
+	Constraint bar transparency (%)	شفافية شريط القيود (%)
+	Dimensional	بُعدي
+	Show dynamic constraints	إظهار القيود الديناميكية
+	Constraint types AUTOCONSTRAIN applies	أنواع القيود التي يطبّقها AUTOCONSTRAIN
+	Distance tolerance	سماحية المسافة
+	Angle tolerance (degrees)	سماحية الزاوية (بالدرجات)
+	Hide ViewCube	إخفاء مكعب العرض
+	Coordinate system	نظام الإحداثيات
+	UCS icon: World Coordinate System	أيقونة UCS: نظام الإحداثيات العالمي
+	Mukhattat draws in the World Coordinate System; user coordinate systems aren't available yet.	يرسم مخطط في نظام الإحداثيات العالمي، وأنظمة إحداثيات المستخدم غير متاحة بعد.
+	Hide UCS Icon	إخفاء أيقونة UCS
+	Your changes will be lost if you don't save them.	ستفقد تغييراتك إذا لم تحفظها.
+	Don't Save	عدم الحفظ
+	Precision	الدقة
+	Insertion scale	مقياس الإدراج
+	Units to scale inserted content	وحدات تحجيم المحتوى المدرج
+	Sample output	نموذج الناتج
+	Drawing Recovery	استعادة الرسومات
+	Mukhattat did not close normally. These drawings were autosaved:	لم يُغلق مخطط بشكل طبيعي. حُفظت هذه الرسومات تلقائيًا:
+	Discard	تجاهل
+	Opened drawings have no file name: save them to keep them.	الرسومات المفتوحة بلا اسم ملف، احفظها للاحتفاظ بها.
+	Later	لاحقًا
+	Keep the files and ask again next time	الاحتفاظ بالملفات والسؤال في المرة القادمة
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Mukhattat can't draw again until it restarts.	توقف جهاز الرسوميات عن العمل (إعادة ضبط التعريف أو توقف البطاقة عن الاستجابة). لن يتمكن مخطط من الرسم حتى يُعاد تشغيله.
+	Nothing needed autosaving.	لم يكن هناك ما يحتاج إلى حفظ تلقائي.
+	Save your work and restart Mukhattat. Recovery copies are offered at the next start if needed.	احفظ عملك وأعد تشغيل مخطط. تُعرض نسخ الاستعادة عند التشغيل القادم إن لزم.
+	Details	التفاصيل
+	Dismiss	إغلاق
+	This drawing has no blocks with attributes.	لا توجد كتل ذات سمات في هذا الرسم.
+	Block:	الكتلة:
+	Sync	مزامنة
+	Bring every reference in line with these definitions	مطابقة كل المراجع مع هذه التعريفات
+	Move Up	نقل لأعلى
+	Move Down	نقل لأسفل
+	Tag	الوسم
+	Prompt	المطالبة
+	Mode	الوضع
+	Invisible	غير مرئي
+	Constant	ثابت
+	Apply changes to existing references	تطبيق التغييرات على المراجع الموجودة

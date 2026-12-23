@@ -206,7 +206,12 @@ fn main() -> eframe::Result {
             let _ = session.execute("window.restoreScriptPanels", json!({}));
             let mut app = WamdaApp::new(session);
             app.set_gpu_failure_bridge(gpu_failures);
-            app.ui.start_screen = show_home;
+            // The suite's start screen, with new projects and the recent ones, stands in for the
+            // app's own Home (still under the header's Home button).
+            app.ui.start_screen = false;
+            app.suite.enable(&cc.egui_ctx, show_home);
+            let recent = app.session.prefs.recent_projects.clone();
+            app.suite.seed_recents(&recent);
             if let Some(n) = notice {
                 app.ui.status = n;
             }

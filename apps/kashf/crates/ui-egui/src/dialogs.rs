@@ -1065,7 +1065,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                         }
                         for (n, t) in kashf_engine::sample::SAMPLES {
                             if ui.button(*t).clicked() {
-                                app.run_or_alert("file.new", json!({"sample": n}));
+                                app.run_or_alert("file.new", json!({"sample": crate::i18n::sample(n)}));
                                 open = false;
                             }
                         }

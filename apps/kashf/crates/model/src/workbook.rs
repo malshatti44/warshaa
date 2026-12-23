@@ -159,7 +159,7 @@ impl Workbook {
     }
     /// A fresh sheet name `SheetN` not in use.
     pub fn next_sheet_name(&self) -> String {
-        (1..).map(|n| format!("Sheet{n}")).find(|n| self.sheet_index(n).is_none()).unwrap_or_else(|| "Sheet".into())
+        (1..).map(sheet_name).find(|n| self.sheet_index(n).is_none()).unwrap_or_else(|| "Sheet".into())
     }
     /// Validates a sheet name like Excel: 1–31 chars, none of `: \ / ? * [ ]`, not starting or
     /// ending with `'`, unique (case-insensitive) unless it is `except`'s own name.
@@ -285,6 +285,23 @@ fn spell_calls(e: Expr, lambdas: &[String]) -> Expr {
         },
         other => other,
     })
+}
+
+/// The interface is in Arabic: new workbooks and sheets are named in Arabic, as Excel does.
+static ARABIC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Set by the window when its language changes; the command line stays in English.
+pub fn set_arabic(on: bool) {
+    ARABIC.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn arabic() -> bool {
+    ARABIC.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// What the `n`th sheet is called until someone names it.
+pub fn sheet_name(n: usize) -> String {
+    if arabic() { format!("ورقة{n}") } else { format!("Sheet{n}") }
 }
 
 #[cfg(test)]

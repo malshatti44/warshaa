@@ -172,7 +172,7 @@ Go to	انتقال إلى
 No accessibility issues found. People with disabilities should not have difficulty reading this document.	لم يُعثر على مشكلات في إمكانية الوصول. لن يجد ذوو الإعاقة صعوبة في قراءة هذا المستند.
 Slide {}: {}{}	الشريحة {}: {}{}
 Mark selected text as:	وضع علامة على النص المحدد كـ:
-English (United States)	التشفير بكلمة مرور
+English (United States)	الإنجليزية (الولايات المتحدة)
 English (United Kingdom)	الإنجليزية (المملكة المتحدة)
 {} ({} slides)	{} ({} شريحة)
 Delete	حذف
@@ -544,7 +544,7 @@ Cloud	سحابة
 Smile	ابتسامة
 Not allowed	غير مسموح
 Plus	زائد
-Multiply	ضرب
+Multiply	مضاعفة
 Equals	يساوي
 Chevron	شيفرون
 Arrow	سهم
@@ -680,7 +680,7 @@ Rounded Diagonal Corner	زاوية قطرية مستديرة
 Soft Edge Rectangle	مستطيل بحواف ناعمة
 Reflected Rounded Rectangle	مستطيل مستدير منعكس
 Oval	شكل بيضاوي
-Crop	قص
+Crop	اقتصاص
 Crop to Shape	القص إلى شكل
 Crop 10% each side	قص 10% من كل جانب
 Crop 20% each side	قص 20% من كل جانب
@@ -714,7 +714,7 @@ Loop until Stopped	التكرار حتى الإيقاف
 Hide During Show	الإخفاء أثناء العرض
 Rewind after Playing	الإرجاع بعد التشغيل
 Play Full Screen	التشغيل بملء الشاشة
-Volume	الحجم
+Volume	مستوى الصوت
 Low	منخفضة
 Medium	متوسطة
 High	عالية

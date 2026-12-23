@@ -1,0 +1,703 @@
+# Arabic for the dialogs, panes, menus and tooltips: English <TAB> Arabic. `{}` stands for one value.
+Shift cells right	إزاحة الخلايا لليمين
+Shift cells down	إزاحة الخلايا للأسفل
+Entire row	صف بأكمله
+Entire column	عمود بأكمله
+Shift cells left	إزاحة الخلايا لليسار
+Shift cells up	إزاحة الخلايا للأعلى
+Row Height	ارتفاع الصف
+Row height (pixels):	ارتفاع الصف (بكسل):
+Column Width	عرض العمود
+Column width (characters):	عرض العمود (بعدد الأحرف):
+Standard Width	العرض القياسي
+Standard column width (pixels):	العرض القياسي للعمود (بكسل):
+Rename Sheet	إعادة تسمية الورقة
+Name:	الاسم:
+Move or Copy	نقل أو نسخ
+Before sheet (position, 0 = first):	قبل الورقة (الموضع، 0 = الأولى):
+Create a copy	إنشاء نسخة
+Sheets: {}	الأوراق: {}
+Protect Sheet	حماية الورقة
+Password (optional):	كلمة المرور (اختيارية):
+Allow all users of this sheet to:	السماح لكل مستخدمي الورقة بـ:
+Format cells	تنسيق الخلايا
+Format columns	تنسيق الأعمدة
+Format rows	تنسيق الصفوف
+Insert rows	إدراج صفوف
+Delete rows	حذف صفوف
+Use AutoFilter	استخدام التصفية التلقائية
+No ranges yet.	لا توجد نطاقات بعد.
+Allow Edit Ranges	السماح بتحرير نطاقات
+Action	الإجراء
+Modify	تعديل
+Unlock with password	فتح بكلمة المرور
+Title:	العنوان:
+Refers to cells:	يشير إلى الخلايا:
+Range password:	كلمة مرور النطاق:
+New title (Modify):	العنوان الجديد (عند التعديل):
+Remove the password (Modify)	إزالة كلمة المرور (عند التعديل)
+Protect Structure and Windows	حماية البنية والنوافذ
+Protect workbook for: Structure (sheets can't be added, moved, renamed, hidden or deleted).	حماية بنية المصنف: لا يمكن إضافة الأوراق أو نقلها أو إعادة تسميتها أو إخفاؤها أو حذفها.
+Unprotect Workbook	إلغاء حماية المصنف
+Password:	كلمة المرور:
+This workbook	هذا المصنف
+Password	كلمة المرور
+Unprotect Sheet	إلغاء حماية الورقة
+Unhide	إظهار
+Unhide sheet:	إظهار الورقة:
+Hidden: {}	المخفية: {}
+Paste Special	لصق خاص
+All	الكل
+Formulas (F)	الصيغ (F)
+Values (V)	القيم (V)
+Formats (T)	التنسيقات (T)
+Comments and notes (C)	التعليقات والملاحظات (C)
+Validation	التحقق من الصحة
+All except borders	الكل ما عدا الحدود
+Column widths	عرض الأعمدة
+Formulas and number formats	الصيغ وتنسيقات الأرقام
+Values and number formats	القيم وتنسيقات الأرقام
+Operation	العملية
+None	بلا
+Add	إضافة
+Subtract	طرح
+Multiply	ضرب
+Divide	قسمة
+Skip blanks	تخطي الفراغات
+Transpose (E)	تبديل الصفوف والأعمدة (E)
+Series	السلسلة
+Series in	السلسلة في
+Columns	الأعمدة
+Rows	الصفوف
+Type	النوع
+Linear	خطية
+Growth	نمو
+Date unit	وحدة التاريخ
+Day	يوم
+Weekday	يوم عمل
+Month	شهر
+Year	سنة
+Step value:	قيمة الخطوة:
+Stop value:	قيمة التوقف:
+New Comment	تعليق جديد
+Start a conversation:	ابدأ محادثة:
+Note:	ملاحظة:
+Insert Hyperlink	إدراج ارتباط تشعبي
+Display:	النص الظاهر:
+Link to (web address, e-mail or Sheet!A1):	الارتباط بـ (عنوان ويب أو بريد أو Sheet!A1):
+ScreenTip:	تلميح الشاشة:
+Create Sparklines	إنشاء خطوط مؤشرة
+Data Range:	نطاق البيانات:
+Location Range:	نطاق الموقع:
+Markers	العلامات
+Header (&L left, &C center, &R right; &P page, &N pages, &D date, &A sheet):	الرأس (&L يسار، &C وسط، &R يمين، &P الصفحة، &N الصفحات، &D التاريخ، &A الورقة):
+Footer:	التذييل:
+Page Setup	إعداد الصفحة
+Left margin (in):	الهامش الأيسر (بوصة):
+Right margin (in):	الهامش الأيمن (بوصة):
+Top margin (in):	الهامش العلوي (بوصة):
+Bottom margin (in):	الهامش السفلي (بوصة):
+Header (in):	الرأس (بوصة):
+Footer (in):	التذييل (بوصة):
+Convert Text to Columns	تحويل النص إلى أعمدة
+Tab	علامة جدولة
+Semicolon	فاصلة منقوطة
+Comma	فاصلة
+Space	مسافة
+Other:	غير ذلك:
+Treat consecutive delimiters as one	معاملة المحددات المتتالية كمحدد واحد
+Destination:	الوجهة:
+Remove Duplicates	إزالة التكرارات
+My data has headers	بياناتي تحتوي على رؤوس
+Columns (blank = all, e.g. A,C):	الأعمدة (اتركه فارغًا للكل، مثل A,C):
+Goal Seek	البحث عن الهدف
+Create Forecast Worksheet	إنشاء ورقة تنبؤ
+Timeline range (blank: first column of the selection):	نطاق المخطط الزمني (فارغ: أول عمود في التحديد):
+Values range (blank: second column of the selection):	نطاق القيم (فارغ: ثاني عمود في التحديد):
+Forecast end (date or number; blank: a third of the history):	نهاية التنبؤ (تاريخ أو رقم، فارغ: ثلث البيانات السابقة):
+Confidence interval	فترة الثقة
+Confidence level (%):	مستوى الثقة (%):
+Seasonality (auto, 0 for none, or a season length):	الموسمية (auto أو 0 لعدم وجودها أو طول الموسم):
+Fill missing points using	تعبئة النقاط المفقودة باستخدام
+Interpolation	الاستيفاء
+Zeros	أصفار
+Aggregate duplicates using	تجميع المكررات باستخدام
+Average	المتوسط
+Count	العدد
+CountA	عدد غير الفارغة
+Max	الأكبر
+Median	الوسيط
+Min	الأصغر
+Sum	المجموع
+Include forecast statistics	تضمين إحصائيات التنبؤ
+Chart	مخطط
+Line chart	مخطط خطي
+Column chart	مخطط أعمدة
+Solver Parameters	معلمات الحل
+Solver Results	نتائج الحل
+At each change in (column letter):	عند كل تغيير في (حرف العمود):
+Use function	استخدام الدالة
+Product	حاصل الضرب
+Add subtotal to (columns, e.g. C,D):	إضافة المجموع الفرعي إلى (أعمدة، مثل C,D):
+Magnification	التكبير
+Custom (%):	مخصص (%):
+Workbook	المصنف
+Edit Name	تحرير الاسم
+New Name	اسم جديد
+Scope (Workbook or sheet name):	النطاق (المصنف أو اسم الورقة):
+Comment:	تعليق:
+Refers to:	يشير إلى:
+Allow	السماح
+Any value	أي قيمة
+Whole number	رقم صحيح
+Decimal	رقم عشري
+List	قائمة
+Text length	طول النص
+Minimum / Source / Formula:	الحد الأدنى / المصدر / الصيغة:
+Maximum:	الحد الأقصى:
+Ignore blank	تجاهل الفراغ
+In-cell dropdown	قائمة منسدلة داخل الخلية
+Input message:	رسالة الإدخال:
+Error style	نمط الخطأ
+Stop	إيقاف
+Warning	تحذير
+Information	معلومات
+Error message:	رسالة الخطأ:
+Format cells that are (value):	تنسيق الخلايا التي قيمتها:
+Format cells that contain the text:	تنسيق الخلايا التي تحتوي على النص:
+Format cells that contain a date occurring:	تنسيق الخلايا التي تحتوي على تاريخ يقع في:
+Yesterday	أمس
+Today	اليوم
+Tomorrow	غدًا
+In the last 7 days	آخر 7 أيام
+Last week	الأسبوع الماضي
+This week	هذا الأسبوع
+Next week	الأسبوع القادم
+Last month	الشهر الماضي
+This month	هذا الشهر
+Next month	الشهر القادم
+Format values where this formula is true:	تنسيق القيم عندما تكون هذه الصيغة صحيحة:
+Light Red Fill with Dark Red Text	تعبئة حمراء فاتحة مع نص أحمر داكن
+Yellow Fill with Dark Yellow Text	تعبئة صفراء مع نص أصفر داكن
+Green Fill with Dark Green Text	تعبئة خضراء مع نص أخضر داكن
+Light Red Fill	تعبئة حمراء فاتحة
+Red Text	نص أحمر
+Red Border	حد أحمر
+Format Cells	تنسيق الخلايا
+Formula Builder	منشئ الصيغ
+Most Recently Used	المستخدمة مؤخرًا
+Find and Replace	بحث واستبدال
+Replace	استبدال
+Find	بحث
+Go To	الانتقال إلى
+Insert Calculated Field	إدراج حقل محسوب
+Formula:	الصيغة:
+Go To Special	انتقال خاص
+Select	تحديد
+Blanks	الفراغات
+Errors	الأخطاء
+Numbers	الأرقام
+Current region	المنطقة الحالية
+Last cell	الخلية الأخيرة
+Visible cells only	الخلايا المرئية فقط
+Conditional formats	التنسيقات الشرطية
+Data validation	التحقق من صحة البيانات
+Name Manager	إدارة الأسماء
+Conditional Formatting Rules Manager	إدارة قواعد التنسيق الشرطي
+Search Commands	البحث في الأوامر
+Agent Control	تحكم الوكلاء
+About Kashf	حول كشف
+Contributors	المساهمون
+Models	النماذج
+About	حول
+Insert Chart	إدراج مخطط
+All Charts	كل المخططات
+Recommended Charts	المخططات الموصى بها
+Select Data	تحديد البيانات
+Select a chart first.	حدد مخططًا أولًا.
+Select Data Source	تحديد مصدر البيانات
+Action Journal	سجل الإجراءات
+Macros	وحدات الماكرو
+Workbook Statistics	إحصائيات المصنف
+Accessibility	إمكانية الوصول
+Chart Title	عنوان المخطط
+Horizontal axis title:	عنوان المحور الأفقي:
+Vertical axis title:	عنوان المحور العمودي:
+Place Picture in Cell	وضع الصورة في الخلية
+Place Picture over Cells	وضع الصورة فوق الخلايا
+Pick From List	اختيار من القائمة
+Save a Copy	حفظ نسخة
+Save Changes?	حفظ التغييرات؟
+Kashf is fully drivable by agents. Every menu item, button and gesture is a command:	يمكن للوكلاء تشغيل كشف بالكامل، فكل عنصر قائمة وزر وحركة له أمر:
+Choose a PNG or JPEG no larger than 16 MB.	اختر صورة PNG أو JPEG لا يزيد حجمها عن 16 ميغابايت.
+No picture selected	لم تُحدد صورة
+Picture file path (PNG or JPEG):	مسار ملف الصورة (PNG أو JPEG):
+Description (optional):	الوصف (اختياري):
+Fits inside the selected cell and moves with its content.	تلائم الخلية المحددة وتتحرك مع محتواها.
+Save a copy as .{}	حفظ نسخة بصيغة .{}
+Do you want to save the changes you made to {}?	هل تريد حفظ التغييرات التي أجريتها على {}؟
+Don't Save	عدم الحفظ
+Cancel	إلغاء
+Start a new workbook	بدء مصنف جديد
+Open…	فتح…
+Return to the original worksheet to insert this picture, or cancel and choose another cell.	ارجع إلى الورقة الأصلية لإدراج الصورة، أو ألغِ واختر خلية أخرى.
+Show password	إظهار كلمة المرور
+Version {}	الإصدار {}
+Contact the Developer	تواصل مع المطوّر
+Automation in this workbook. Kashf runs its own scripts; a file's VBA project is preserved but not executed.	الأتمتة في هذا المصنف. يشغّل كشف نصوصه الخاصة، ويحتفظ بمشروع VBA في الملف دون تشغيله.
+This workbook has no scripts or macros.	لا يحتوي هذا المصنف على نصوص أو وحدات ماكرو.
+Alignment	المحاذاة
+Font	الخط
+Border	الحدود
+Protection	الحماية
+Category:	الفئة:
+Sample	نموذج
+Type (custom format code):	النوع (رمز تنسيق مخصص):
+Justify	ضبط
+Center Across Selection	توسيط عبر التحديد
+Distributed	موزّع
+Horizontal	أفقي
+Vertical	عمودي
+Top	أعلى
+Bottom	أسفل
+Indent	المسافة البادئة
+Orientation (degrees)	الاتجاه (بالدرجات)
+Wrap text	التفاف النص
+Shrink to fit	تصغير للملاءمة
+Merge cells	دمج الخلايا
+Bold	غامق
+Italic	مائل
+Single	مفرد
+Double	مزدوج
+Single Accounting	محاسبي مفرد
+Double Accounting	محاسبي مزدوج
+Superscript	مرتفع
+Subscript	منخفض
+Color:	اللون:
+Outline	إطار خارجي
+Inside	داخلي
+Diagonal ↘	قطري ↘
+Diagonal ↗	قطري ↗
+Background Color:	لون الخلفية:
+No Color	بلا لون
+Locked	مقفلة
+Hidden	مخفية
+Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).	لا يسري قفل الخلايا أو إخفاء الصيغ إلا بعد حماية الورقة (مراجعة › حماية الورقة).
+Search:	بحث:
+Find what:	البحث عن:
+Replace with:	استبدال بـ:
+Match case	مطابقة حالة الأحرف
+Match entire cell contents	مطابقة محتوى الخلية بالكامل
+Within workbook	داخل المصنف
+Replace All	استبدال الكل
+All done. We made {} replacements.	تم. أُجري {} استبدال.
+Find All	البحث عن الكل
+Find Next	البحث عن التالي
+Reference:	المرجع:
+Special…	خاص…
+My list has headers	قائمتي تحتوي على رؤوس
+Sort by	فرز حسب
+Then by	ثم حسب
+Cell Color	لون الخلية
+Cell Values	قيم الخلايا
+New…	جديد…
+Edit…	تحرير…
+Name	الاسم
+Value	القيمة
+Refers To	يشير إلى
+Scope	النطاق
+No names defined	لا توجد أسماء معرّفة
+Clustered Column	أعمدة متجاورة
+Stacked Column	أعمدة مكدسة
+Clustered Bar	أشرطة متجاورة
+Stacked Bar	أشرطة مكدسة
+Line	خطي
+Line with Markers	خطي بعلامات
+Stacked Line	خطي مكدس
+Pie	دائري
+Doughnut	دائري مجوف
+Area	مساحي
+Stacked Area	مساحي مكدس
+Scatter	مبعثر
+Scatter with Lines	مبعثر بخطوط
+Radar	نسيجي
+Histogram	مدرج تكراري
+Waterfall	انحداري
+Funnel	قمعي
+Combo	مختلط
+Chart data range:	نطاق بيانات المخطط:
+Legend Entries (Series)	إدخالات وسيلة الإيضاح (السلاسل)
+Series {}	السلسلة {}
+Keep	إبقاء
+Remove	إزالة
+Horizontal (Category) Axis Labels:	تسميات المحور الأفقي (الفئات):
+There are no conditional formatting rules on this sheet.	لا توجد قواعد تنسيق شرطي في هذه الورقة.
+Type a command, e.g. freeze, chart, bold…	اكتب أمرًا، مثل: تجميد، مخطط، غامق…
+Set cell:	تعيين الخلية:
+To value:	إلى القيمة:
+By changing cell:	بتغيير الخلية:
+Goal Seeking found a solution: {}	وجد البحث عن الهدف حلًا: {}
+Grouped By:	مجمّعة حسب:
+Labels in first row	التسميات في الصف الأول
+Input Range:	نطاق الإدخال:
+Variable 1 Range:	نطاق المتغير 1:
+Variable 2 Range:	نطاق المتغير 2:
+Summary statistics	إحصائيات ملخصة
+Confidence Level for Mean (%), blank for none:	مستوى الثقة للمتوسط (%)، فارغ لعدم الحساب:
+Kth Largest (blank for none):	أكبر قيمة رقم K (فارغ لعدم الحساب):
+Kth Smallest (blank for none):	أصغر قيمة رقم K (فارغ لعدم الحساب):
+Bin Range (blank for automatic bins):	نطاق الفئات (فارغ للتقسيم التلقائي):
+Pareto (sorted histogram)	باريتو (مدرج مرتّب)
+Cumulative Percentage	النسبة المئوية التراكمية
+Alpha:	ألفا:
+Input Y Range:	نطاق إدخال Y:
+Input X Range:	نطاق إدخال X:
+Constant is Zero	الثابت يساوي صفرًا
+Confidence Level (%):	مستوى الثقة (%):
+Residuals	البواقي
+Standardized Residuals	البواقي المعيارية
+Normal Probability	الاحتمال الطبيعي
+Interval:	الفترة:
+Standard Errors	الأخطاء المعيارية
+Damping factor:	معامل التخميد:
+Hypothesized Mean Difference:	فرق المتوسط المفترض:
+The output range already holds data. Replace it with the report?	نطاق الإخراج يحتوي على بيانات. هل تستبدلها بالتقرير؟
+Analysis Tools	أدوات التحليل
+Output options	خيارات الإخراج
+Output Range:	نطاق الإخراج:
+New Worksheet Ply:	ورقة عمل جديدة:
+Set Objective:	تعيين الهدف:
+To:	إلى:
+Value Of:	قيمة:
+By Changing Variable Cells:	بتغيير خلايا المتغيرات:
+Subject to the Constraints:	وفق القيود:
+Make Unconstrained Variables Non-Negative	جعل المتغيرات غير المقيدة غير سالبة
+Select a Solving Method:	اختر طريقة الحل:
+Simplex LP: for linear models; integer and binary constraints by branch and bound.	Simplex LP: للنماذج الخطية، مع القيود الصحيحة والثنائية.
+GRG Nonlinear: a local optimum of a smooth model, from the current values.	GRG Nonlinear: أفضل حل محلي لنموذج سلس، بدءًا من القيم الحالية.
+Keep Solver Solution	الاحتفاظ بالحل
+Restore Original Values	استعادة القيم الأصلية
+The spelling check is complete for the entire sheet.	اكتمل التدقيق الإملائي للورقة كلها.
+Not in Dictionary ({}):	ليست في القاموس ({}):
+Suggestions:	الاقتراحات:
+Ignore Once	تجاهل مرة واحدة
+Ignore All	تجاهل الكل
+Add to Dictionary	إضافة إلى القاموس
+Change	تغيير
+Change All	تغيير الكل
+Selection	التحديد
+Format Chart Area	تنسيق منطقة المخطط
+No comments on this sheet yet. Select a cell and choose New Comment.	لا توجد تعليقات في هذه الورقة بعد. حدد خلية واختر «تعليق جديد».
+Resolved	محلول
+Reply…	رد…
+Send	إرسال
+Reopen	إعادة فتح
+Resolve	وضع علامة محلول
+Add Watch (active cell)	إضافة مراقبة (الخلية النشطة)
+Cell	الخلية
+Formula	الصيغة
+There are no shapes, pictures or charts on this sheet.	لا توجد أشكال أو صور أو مخططات في هذه الورقة.
+Bring Forward	إحضار إلى الأمام
+Send Backward	إرسال إلى الخلف
+Select a chart to format it.	حدد مخططًا لتنسيقه.
+The chart no longer exists.	لم يعد المخطط موجودًا.
+Chart Type	نوع المخطط
+Column	أعمدة
+Stacked	مكدس
+Bar	أشرطة
+Legend	وسيلة الإيضاح
+Elements	العناصر
+Data Labels	تسميات البيانات
+Gridlines	خطوط الشبكة
+Fill…	تعبئة…
+Colors & Layout	الألوان والتخطيط
+Layout {}	التخطيط {}
+Width 	العرض 
+Height 	الارتفاع 
+Previous sheet	الورقة السابقة
+Next sheet	الورقة التالية
+Insert Sheet	إدراج ورقة
+Delete	حذف
+Rename	إعادة تسمية
+Move or Copy…	نقل أو نسخ…
+Duplicate	تكرار
+Tab Color	لون التبويب
+Hide	إخفاء
+Unhide…	إظهار…
+Protect Sheet…	حماية الورقة…
+Unprotect Sheet…	إلغاء حماية الورقة…
+Select All Sheets	تحديد كل الأوراق
+New sheet (⇧F11)	ورقة جديدة (⇧F11)
+Macros preserved (not executed)	وحدات الماكرو محفوظة (لا تُشغَّل)
+Circular References: {}	مراجع دائرية: {}
+Zoom In	تكبير
+Zoom Out	تصغير
+Page Break Preview	معاينة فواصل الصفحات
+Sum: {}	المجموع: {}
+Count: {}	العدد: {}
+Average: {}	المتوسط: {}
+PivotTable Fields	حقول الجدول المحوري
+Choose fields to add to report:	اختر الحقول لإضافتها إلى التقرير:
+Use a field's menu to move it between areas:	استخدم قائمة الحقل لنقله بين المناطق:
+Filters	عوامل التصفية
+Values	القيم
+Move to Row Labels	نقل إلى تسميات الصفوف
+Move to Column Labels	نقل إلى تسميات الأعمدة
+Move to Report Filter	نقل إلى تصفية التقرير
+Move to Values	نقل إلى القيم
+No Calculation	بلا حساب
+Running Total	المجموع التراكمي
+Rank	الترتيب
+Group by Years	تجميع حسب السنوات
+Group by Quarters	تجميع حسب الأرباع
+Group by Months	تجميع حسب الأشهر
+Remove Field	إزالة الحقل
+Refresh	تحديث
+Calculated Field…	حقل محسوب…
+Report Layout	تخطيط التقرير
+Compact	مضغوط
+Tabular	جدولي
+Exporting needs a file picker, which this window doesn't have.	يحتاج التصدير إلى نافذة اختيار ملفات غير متوفرة هنا.
+Drag to fill cells. Drag from inside a cell to select a range.	اسحب لتعبئة الخلايا. اسحب من داخل خلية لتحديد نطاق.
+Search	بحث
+Filter	تصفية
+Sort	فرز
+Clear Filter	مسح التصفية
+Apply	تطبيق
+Cut	قص
+Copy	نسخ
+Insert…	إدراج…
+Delete…	حذف…
+Filter by Selected Cell's Value	تصفية حسب قيمة الخلية المحددة
+Pick From Drop-down List…	اختيار من قائمة منسدلة…
+Define Name…	تعريف اسم…
+Link…	ارتباط…
+Page {}	الصفحة {}
+Insert Function	إدراج دالة
+Expand formula bar	توسيع شريط الصيغة
+Picture in cell	صورة في الخلية
+Picture: {}	صورة: {}
+Preview	معاينة
+Border preview	معاينة الحدود
+HTML clipboard unavailable; copying plain text: {}	الحافظة لا تدعم HTML، وسيُنسخ نص عادي: {}
+Select an available printer in File > Print before submitting.	اختر طابعة متاحة من ملف > طباعة قبل الإرسال.
+The print command did not produce a PDF.	لم ينتج أمر الطباعة ملف PDF.
+Couldn't decode the generated PDF.	تعذّرت قراءة ملف PDF الناتج.
+Printing is unavailable here; export a PDF instead.	الطباعة غير متاحة هنا، صدّر ملف PDF بدلًا منها.
+Text Box	مربع نص
+This workbook contains VBA macros. Kashf keeps them intact when you save, but does not run them.	يحتوي هذا المصنف على وحدات ماكرو VBA. يحتفظ بها كشف عند الحفظ دون تشغيلها.
+What this means	ماذا يعني هذا
+The cell or chart you're trying to change is on a protected sheet.	الخلية أو المخطط الذي تحاول تغييره في ورقة محمية.
+The text box's worksheet is no longer active.	لم تعد ورقة مربع النص نشطة.
+AutoSave	حفظ تلقائي
+AutoSave: save after every change (workbooks saved to a file)	حفظ تلقائي: يحفظ بعد كل تغيير (للمصنفات المحفوظة في ملف)
+Save (⌘S)	حفظ (⌘S)
+Undo (⌘Z)	تراجع (⌘Z)
+Undo list	قائمة التراجع
+Can't Undo	لا يمكن التراجع
+Undo {}	تراجع عن {}
+Redo (⌘Y)	إعادة (⌘Y)
+More commands	أوامر أخرى
+New Workbook	مصنف جديد
+Save As…	حفظ باسم…
+Print…	طباعة…
+Search commands (⌘⇧Space)	البحث في الأوامر (⌘⇧Space)
+Share: export or save a copy	مشاركة: تصدير أو حفظ نسخة
+Save a Copy as Excel Workbook (.xlsx)…	حفظ نسخة كمصنف Excel (.xlsx)…
+Export as CSV…	تصدير بصيغة CSV…
+Export as Web Page (.html)…	تصدير كصفحة ويب (.html)…
+Type to filter…	اكتب للتصفية…
+Paste (⌘V)	لصق (⌘V)
+Border presets	حدود جاهزة
+Bottom Border	حد سفلي
+Top Border	حد علوي
+Left Border	حد أيسر
+Right Border	حد أيمن
+No Border	بلا حدود
+All Borders	كل الحدود
+Outside Borders	الحدود الخارجية
+Thick Outside Borders	حدود خارجية سميكة
+Bottom Double Border	حد سفلي مزدوج
+Thick Bottom Border	حد سفلي سميك
+Top and Bottom Border	حد علوي وسفلي
+Top and Thick Bottom Border	حد علوي وسفلي سميك
+Top and Double Bottom Border	حد علوي وسفلي مزدوج
+Inside Borders	الحدود الداخلية
+More Borders…	حدود أخرى…
+No Fill	بلا تعبئة
+Top Align	محاذاة للأعلى
+Middle Align	محاذاة للوسط
+Bottom Align	محاذاة للأسفل
+Align Left	محاذاة لليسار
+Align Right	محاذاة لليمين
+Center	توسيط
+Format as Table	تنسيق كجدول
+Cell Styles	أنماط الخلايا
+Delete Sheet	حذف الورقة
+Hide Sheet	إخفاء الورقة
+Unhide Sheet…	إظهار ورقة…
+Move or Copy Sheet…	نقل الورقة أو نسخها…
+More Functions…	دالات أخرى…
+Down	لأسفل
+Up	لأعلى
+Series…	سلسلة…
+Sort & Filter	فرز وتصفية
+Find & Select	بحث وتحديد
+Highlight Cells Rules	قواعد تمييز الخلايا
+Greater Than…	أكبر من…
+Less Than…	أصغر من…
+Between…	بين…
+Equal To…	يساوي…
+Text that Contains…	نص يحتوي على…
+Text that Contains	نص يحتوي على
+Duplicate Values…	القيم المكررة…
+Top/Bottom Rules	قواعد الأعلى والأدنى
+Blue	أزرق
+Green	أخضر
+Red	أحمر
+Orange	برتقالي
+Light Blue	أزرق فاتح
+Purple	بنفسجي
+Green - Yellow - Red	أخضر - أصفر - أحمر
+Red - Yellow - Green	أحمر - أصفر - أخضر
+Green - White - Red	أخضر - أبيض - أحمر
+Blue - White - Red	أزرق - أبيض - أحمر
+White - Green	أبيض - أخضر
+White - Red	أبيض - أحمر
+New Rule…	قاعدة جديدة…
+New Formatting Rule	قاعدة تنسيق جديدة
+Clear Rules	مسح القواعد
+Manage Rules…	إدارة القواعد…
+Light	فاتح
+Medium	متوسط
+Dark	داكن
+Good, Bad and Neutral	جيد وسيئ ومحايد
+Bad	سيئ
+Good	جيد
+Neutral	محايد
+Data and Model	البيانات والنموذج
+Calculation	حساب
+Check Cell	خلية تدقيق
+Explanatory Text	نص توضيحي
+Input	إدخال
+Linked Cell	خلية مرتبطة
+Note	ملاحظة
+Output	إخراج
+Warning Text	نص تحذير
+Titles and Headings	العناوين والرؤوس
+Heading 1	عنوان 1
+Heading 2	عنوان 2
+Heading 3	عنوان 3
+Heading 4	عنوان 4
+Title	العنوان
+Total	الإجمالي
+Themed Cell Styles	أنماط خلايا ذات سمة
+Accent1	تمييز 1
+Accent2	تمييز 2
+Accent3	تمييز 3
+Accent4	تمييز 4
+Accent5	تمييز 5
+Accent6	تمييز 6
+Number Format	تنسيق الأرقام
+Comma [0]	فاصلة [0]
+Currency [0]	عملة [0]
+Currency	عملة
+Percent	نسبة مئوية
+Table (⌘T)	جدول (⌘T)
+Insert a picture	إدراج صورة
+Place in Cell	وضع في الخلية
+Place over Cells	وضع فوق الخلايا
+Rectangle	مستطيل
+Rounded Rectangle	مستطيل بزوايا دائرية
+Oval	شكل بيضاوي
+Triangle	مثلث
+Arrow	سهم
+Insert an icon	إدراج أيقونة
+Column or Bar	أعمدة أو أشرطة
+Line or Area	خطي أو مساحي
+Pie or Doughnut	دائري أو مجوف
+Scatter or Bubble	مبعثر أو فقاعي
+Bubble	فقاعي
+Statistic	إحصائي
+Box & Whisker	صندوق وشعيرات
+Hierarchy & more	هرمي وغيره
+Treemap	خريطة هيكلية
+Sunburst	مخطط شمسي
+Stock	أسهم
+Slicer	مقسم طريقة العرض
+Insert a slicer to filter a table	إدراج مقسم لتصفية جدول
+Win/Loss	ربح/خسارة
+Insert Link (⌘K)	إدراج ارتباط (⌘K)
+Select and move ink and shapes	تحديد الحبر والأشكال ونقلها
+Pen\nBlue	قلم\nأزرق
+Pen\nBlack	قلم\nأسود
+Pen\nRed	قلم\nأحمر
+Highlighter	قلم تمييز
+Eraser	ممحاة
+Erase ink strokes	مسح ضربات الحبر
+Convert the last ink stroke to a shape	تحويل آخر ضربة حبر إلى شكل
+Paper Size	حجم الورق
+Print Area	ناحية الطباعة
+Page Breaks	فواصل الصفحات
+Print Titles	عناوين الطباعة
+Sheet	الورقة
+Insert Function (⇧F3)	إدراج دالة (⇧F3)
+DateTime	التاريخ والوقت
+Lookup	البحث والمراجع
+MathTrig	الرياضيات والمثلثات
+Statistical	إحصائية
+Financial	مالية
+Logical	منطقية
+Text	نص
+Engineering	هندسية
+Show Formulas (⌃`)	إظهار الصيغ (⌃`)
+Watch\nWindow	نافذة\nالمراقبة
+Calculation Options	خيارات الحساب
+Calculate Now (F9)	احسب الآن (F9)
+Calculate Sheet (⇧F9)	احسب الورقة (⇧F9)
+Import a text or CSV file	استيراد ملف نصي أو CSV
+Custom Sort	فرز مخصص
+Filter (⌘⇧F)	تصفية (⌘⇧F)
+Text to Columns	تحويل النص إلى أعمدة
+Flash Fill (⌘E)	تعبئة سريعة (⌘E)
+What-If Analysis	تحليل ماذا لو
+Forecast Sheet	ورقة التنبؤ
+Spelling (F7)	تدقيق إملائي (F7)
+Workbook\nStatistics	إحصائيات\nالمصنف
+Check Accessibility	فحص إمكانية الوصول
+Comments pane	جزء التعليقات
+Delete Comment	حذف التعليق
+Protect\nSheet	حماية\nالورقة
+Protect Workbook structure	حماية بنية المصنف
+Zoom…	تكبير/تصغير…
+Zoom to 100%	تكبير إلى 100%
+Zoom to Selection	تكبير إلى التحديد
+Macros and scripts in this workbook (Alt+F8)	وحدات الماكرو والنصوص في هذا المصنف (Alt+F8)
+Search and run any command	البحث عن أي أمر وتشغيله
+How agents drive Kashf (MCP / control channel)	كيف يشغّل الوكلاء كشف (MCP / قناة التحكم)
+Every command run in this session (replayable)	كل الأوامر المنفذة في هذه الجلسة (يمكن إعادتها)
+Version, contributors and the AI models that helped	الإصدار والمساهمون ونماذج الذكاء الاصطناعي المساعدة
+Table Name:	اسم الجدول:
+Convert to Range	تحويل إلى نطاق
+Insert\nSlicer	إدراج\nمقسم
+Insert Slicer	إدراج مقسم
+Header Row	صف الرأس
+Total Row	صف الإجمالي
+Banded Rows	صفوف متناوبة
+First Column	العمود الأول
+Last Column	العمود الأخير
+Banded Columns	أعمدة متناوبة
+Table Styles	أنماط الجدول
+Add Chart Element	إضافة عنصر مخطط
+Switch Row/Column	تبديل الصف/العمود
+Change Chart Type	تغيير نوع المخطط
+Format Chart pane	جزء تنسيق المخطط
+Edit chart title	تحرير عنوان المخطط
+Delete chart	حذف المخطط
+Household Budget	ميزانية شهرية
+Quarterly Sales Dashboard	لوحة المبيعات ربع السنوية
+Gradebook	سجل الدرجات
+OK	موافق
+Close	إغلاق
+Yes	نعم
+No	لا

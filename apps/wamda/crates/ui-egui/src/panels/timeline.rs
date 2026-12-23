@@ -1865,6 +1865,7 @@ pub fn show(app: &mut WamdaApp, ui: &mut egui::Ui, rect: Rect) {
                         ctx.data_mut(|d| d.insert_temp(rename_id, (rl, buf)));
                     }
                 } else {
+                    let _verbatim = crate::i18n::verbatim();
                     // The selected layer's name sits in a light cell with dark text.
                     let name_col = if is_sel { Color32::from_gray(0x16) } else { t.text };
                     if is_sel {

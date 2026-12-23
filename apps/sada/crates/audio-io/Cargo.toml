@@ -12,6 +12,8 @@ serde.workspace = true
 thiserror.workspace = true
 log.workspace = true
 symphonia.workspace = true
+monteer-aac = { path = "../../../monteer/crates/aac" }
+monteer-isobmff = { path = "../../../monteer/crates/isobmff" }
 
 [dev-dependencies]
 proptest.workspace = true

@@ -320,7 +320,7 @@ impl Adapter for Generic {
         let m = self.mcp_name(name)?;
         if name == "look" {
             let fixed: Value = self.spec.look.and_then(|l| serde_json::from_str(l.1).ok()).unwrap_or(json!({}));
-            let r = mcp.call(m, fixed);
+            let r = if fixed.get("path").is_some() { window_picture(mcp, m) } else { mcp.call(m, fixed) };
             return Some(if r.image.is_some() { ToolResult { ok: true, text: "picture attached".into(), image: r.image, ..Default::default() } } else { err(if r.text.is_empty() { "no picture".into() } else { r.text }) });
         }
         let args = &self.into_folder(m, args);
@@ -348,5 +348,78 @@ impl Adapter for Generic {
 
     fn annotate(&self, _id: &str, _ids: &HashSet<String>) -> Option<String> {
         None
+    }
+}
+
+/// A look through a tool that only saves a picture of the window to a file: the picture is read
+/// back (made smaller when the window is large) and the file removed.
+fn window_picture(mcp: &mut Mcp, tool: &str) -> ToolResult {
+    let path = std::env::temp_dir().join(format!("warsha-look-{}.png", std::process::id()));
+    let r = mcp.call(tool, json!({"path": path.to_string_lossy()}));
+    let bytes = std::fs::read(&path);
+    let _ = std::fs::remove_file(&path);
+    match bytes {
+        Ok(b) if r.ok => {
+            use base64::Engine as _;
+            let png = smaller_png(&b, 1600).unwrap_or(b);
+            ToolResult { ok: true, image: Some(("image/png".into(), base64::engine::general_purpose::STANDARD.encode(png))), ..Default::default() }
+        }
+        _ => err(if r.text.is_empty() { "no picture".into() } else { r.text }),
+    }
+}
+
+/// `bytes` with its longer side at most `max`, averaging whole blocks of pixels; `None` when it
+/// already fits (or isn't a plain 8-bit RGB or RGBA picture).
+fn smaller_png(bytes: &[u8], max: u32) -> Option<Vec<u8>> {
+    let mut reader = png::Decoder::new(bytes).read_info().ok()?;
+    let mut px = vec![0; reader.output_buffer_size()];
+    let info = reader.next_frame(&mut px).ok()?;
+    let n = match info.color_type {
+        png::ColorType::Rgb => 3,
+        png::ColorType::Rgba => 4,
+        _ => return None,
+    };
+    let k = info.width.max(info.height).div_ceil(max) as usize;
+    if k < 2 || info.bit_depth != png::BitDepth::Eight {
+        return None;
+    }
+    let (w, h, line) = (info.width as usize / k, info.height as usize / k, info.line_size);
+    let mut small = Vec::with_capacity(w * h * n);
+    for y in 0..h {
+        for x in 0..w {
+            for c in 0..n {
+                let sum: usize = (0..k * k).map(|i| px[(y * k + i / k) * line + (x * k + i % k) * n + c] as usize).sum();
+                small.push((sum / (k * k)) as u8);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    let mut enc = png::Encoder::new(&mut out, w as u32, h as u32);
+    enc.set_color(info.color_type);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header().ok()?.write_image_data(&small).ok()?;
+    Some(out)
+}
+
+#[cfg(test)]
+mod picture_tests {
+    use super::*;
+
+    #[test]
+    fn a_large_window_picture_is_made_smaller_and_keeps_its_colours() {
+        let (w, h) = (3200u32, 1000u32);
+        let mut big = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut big, w, h);
+            enc.set_color(png::ColorType::Rgba);
+            enc.set_depth(png::BitDepth::Eight);
+            enc.write_header().unwrap().write_image_data(&[200, 100, 50, 255].repeat((w * h) as usize)).unwrap();
+        }
+        let small = smaller_png(&big, 1600).unwrap();
+        let mut r = png::Decoder::new(&small[..]).read_info().unwrap();
+        let mut px = vec![0; r.output_buffer_size()];
+        let info = r.next_frame(&mut px).unwrap();
+        assert_eq!((info.width, info.height, &px[..4]), (1600, 500, &[200, 100, 50, 255][..]));
+        assert!(smaller_png(&small, 1600).is_none(), "already fits");
     }
 }

@@ -171,6 +171,7 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Apply", "تطبيق"),
     ("Done", "تم"),
     ("Reset", "إعادة ضبط"),
+    ("Equal fixed heights for the selected rows; cell text may become overset.", "ارتفاعات ثابتة متساوية للصفوف المحددة، وقد يفيض نص الخلايا."),
     ("Add", "إضافة"),
     ("Remove", "إزالة"),
     ("Name", "الاسم"),

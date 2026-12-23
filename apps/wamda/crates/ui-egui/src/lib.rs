@@ -40,7 +40,11 @@ pub use control::ControlRequest;
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
 #[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
+#[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 use dock::PanelKind;
 use wamda_engine::Session;
 use wamda_engine::project::ItemId;
@@ -279,6 +283,10 @@ pub struct WamdaApp {
     /// Warsha assistant: the in-app AI chat panel, and how to open its control channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant_bridge: Option<Box<dyn FnMut() -> Option<warsha_assistant::Bridge>>>,
     pub(crate) deferred: Vec<(ControlRequest, f64)>,
@@ -392,6 +400,8 @@ impl WamdaApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("wamda"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             deferred: vec![],
@@ -1686,6 +1696,10 @@ impl WamdaApp {
         header::show(self, ui, header);
         let body = egui::Rect::from_min_max(egui::pos2(full.min.x + 4.0, header.max.y + 2.0), egui::pos2(full.max.x - 4.0, full.max.y - 4.0));
         #[cfg(not(target_arch = "wasm32"))]
+        let body = crate::suite_panel::bar_in(self, ui, body);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = body;
+        #[cfg(not(target_arch = "wasm32"))]
         let body = crate::assistant_panel::show_in(self, ui, body);
         self.dock_area(ui, body);
         #[cfg(not(target_arch = "wasm32"))]
@@ -1695,6 +1709,8 @@ impl WamdaApp {
         }
         panels::precomp::mini_flowchart(self, &ctx);
         panels::home::capture_thumbnail(self);
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         panels::dialogs::show(self, &ctx);
         panels::scriptui_view::sync_panels(self);
         panels::scriptui_view::show_windows(self, &ctx);
@@ -1851,6 +1867,8 @@ impl eframe::App for WamdaApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let injected = !self.synthetic.is_empty();
         self.feed_synthetic(raw_input);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.suite.filter_input(ctx, raw_input);
         if pointer_wrap::prepare_input(ctx, raw_input, injected) {
             self.session.history.merge_key = None;
         }

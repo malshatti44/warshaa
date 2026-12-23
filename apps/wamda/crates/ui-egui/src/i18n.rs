@@ -10,7 +10,7 @@ mod ui;
 /// Arabic (تعريب وتطوير: محمد الشطي — malshatti.com): the menu tree and the panels.
 mod ar;
 use wamda_engine::menus::MenuEntry;
-pub(crate) use ui::{current, set_current, tr, tr_args};
+pub(crate) use ui::{current, set_current, tr, tr_args, verbatim};
 
 /// Warsha assistant: a command's label in Arabic (the menu tree's row, else the panels'), whatever
 /// the interface language, so Arabic requests find the command.
@@ -6815,7 +6815,7 @@ mod tests {
             assert_eq!(supported(locale), language, "{locale:?}");
         }
         let mut app = WamdaApp::new(wamda_engine::Session::default());
-        assert_eq!(app.session.prefs.general.language, "system", "the default");
+        assert_eq!(app.session.prefs.general.language, "ar", "the default of the Arabic build");
         assert_eq!(japanese(&app), system_language() == "ja");
         assert_eq!(simplified(&app), system_language() == "zh-hans");
         assert_eq!(traditional(&app), system_language() == "zh-hant");

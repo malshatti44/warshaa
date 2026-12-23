@@ -70,7 +70,8 @@ impl eframe::App for App {
         self.0.logic(ctx);
         self.1.tick(&mut self.0, ctx);
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.0.suite.filter_input(ctx, raw);
         self.0.raw_input_hook(raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -863,6 +864,10 @@ fn main() -> eframe::Result {
                 if let Some(port) = control_port {
                     control_server::start_with(port, control_tx, cc.egui_ctx.clone());
                 }
+                let home = files.is_empty() && problem.is_none() && control_port.is_none();
+                app.suite.enable(&cc.egui_ctx, home);
+                let recent = app.ui.settings.recent_libraries.clone();
+                app.suite.seed_recents(&recent);
                 if let Some(mut p) = problem {
                     // imported once the user has chosen where (into the library, or the temporary session)
                     p.pending_import = files;

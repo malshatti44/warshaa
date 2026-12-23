@@ -53,7 +53,8 @@ impl eframe::App for App {
         }
         self.app.logic(ctx);
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.app.suite.filter_input(ctx, raw);
         self.app.raw_input_hook(raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -184,7 +185,27 @@ fn services() -> Services {
             }
             dialog.pick_file().map(|p| p.to_string_lossy().to_string())
         })),
-        pick_save: Some(Box::new(|name: &str| rfd::FileDialog::new().set_file_name(name).save_file().map(|p| p.to_string_lossy().to_string()))),
+        pick_save: Some(Box::new(|name: &str| {
+            let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
+            let label = match ext.as_str() {
+                "nasaq" => "Nasaq",
+                "idml" => "InDesign Markup (IDML)",
+                "pdf" => "PDF",
+                "epub" => "EPUB",
+                "html" => "HTML",
+                "docx" => "Word",
+                _ => ext.as_str(),
+            };
+            let mut dialog = rfd::FileDialog::new().set_file_name(name);
+            if !ext.is_empty() {
+                dialog = dialog.add_filter(label, &[ext.as_str()]);
+            }
+            // InDesign opens IDML, so a document can be saved for it from the same dialog.
+            if ext == "nasaq" {
+                dialog = dialog.add_filter("InDesign Markup (IDML)", &["idml"]);
+            }
+            dialog.save_file().map(|p| p.to_string_lossy().to_string())
+        })),
         read: Some(Box::new(|p: &str| std::fs::read(p).map_err(|e| e.to_string()))),
         write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))),
         ..Default::default()
@@ -303,10 +324,13 @@ fn main() -> eframe::Result {
             }
             load_prefs(&mut app);
             app.integrated_titlebar = cfg!(target_os = "macos");
+            let home = files.is_empty() && !sample && control_port.is_none();
             // One request channel for the `--control` server and the Warsha assistant's.
             let (control_tx, control_rx) = control_server::channel_pair();
             app = app.with_control(control_rx);
             app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+            // The suite bar, and the start screen when nothing was asked to open.
+            app.suite.enable(&cc.egui_ctx, home);
             if let Some(port) = control_port {
                 control_server::start_with(port, control_tx, cc.egui_ctx.clone());
             }

@@ -9,6 +9,7 @@ pub fn open(ext: &str, bytes: &[u8]) -> Option<Result<Document, String>> {
         "doc" | "dot" => Some(satr_docbin::read(bytes).map_err(|e| e.to_string())),
         // Word XML Document (Flat OPC) or Word 2003 XML, told apart by the root element.
         "xml" => Some(satr_docx::read_xml(bytes).map_err(|e| e.to_string())),
+        "csv" | "tsv" => Some(Ok(crate::csv::import(bytes))),
         // HTML, Markdown, ODT, RTF…: pictures fit the text width (see `io::fit_pictures`).
         other => satr_formats::import(other, bytes).map(|r| {
             r.map(|mut doc| {
@@ -27,6 +28,7 @@ pub fn save(ext: &str, doc: &Document, opts: &crate::io::ExportOptions) -> Optio
     }
     match ext {
         "xml" => Some(satr_docx::write_flat(doc).map_err(|e| e.to_string())),
+        "csv" => Some(Ok(crate::csv::export(doc))),
         "png" => Some(render_png(doc, 0, 2.0, opts)),
         "pdf" => {
             let pdf = satr_pdf::PdfOptions { include_markup: opts.markup, comments: opts.markup && opts.comments, ..Default::default() };

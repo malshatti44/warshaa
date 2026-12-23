@@ -295,13 +295,24 @@ impl Session {
     }
     /// A new blank workbook titled `BookN`.
     pub fn new_workbook(&mut self) -> usize {
-        let n = (1..).find(|n| !self.docs.iter().any(|d| d.title == format!("Book{n}") && d.path.is_none())).unwrap_or(1);
+        let arabic = kashf_model::arabic();
+        let title = |n: usize| if arabic { format!("مصنف{n}") } else { format!("Book{n}") };
+        let n = (1..).find(|n| !self.docs.iter().any(|d| d.title == title(*n) && d.path.is_none())).unwrap_or(1);
         let mut wb = Workbook::new();
+        if arabic {
+            // As in Excel's Arabic edition, sheets are named in Arabic and read from the right.
+            wb.sheets = vec![Arc::new(kashf_model::Sheet::new(kashf_model::sheet_name(1)))];
+        }
         for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, 255) {
             let name = wb.next_sheet_name();
             wb.sheets.push(Arc::new(kashf_model::Sheet::new(name)));
         }
-        self.add_document(DocState::new(wb, None, format!("Book{n}")))
+        if arabic {
+            for sheet in &mut wb.sheets {
+                Arc::make_mut(sheet).right_to_left = true;
+            }
+        }
+        self.add_document(DocState::new(wb, None, title(n)))
     }
 
     pub fn commands(&self) -> Vec<CommandInfo> {

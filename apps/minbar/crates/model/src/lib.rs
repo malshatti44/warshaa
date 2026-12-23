@@ -89,6 +89,18 @@ pub enum PhType {
     SlideImage,
 }
 
+/// The interface is in Arabic: prompts and the names of new presentations are too.
+static ARABIC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Set by the window when its language changes; the command line stays in English.
+pub fn set_arabic(on: bool) {
+    ARABIC.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn arabic() -> bool {
+    ARABIC.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 impl PhType {
     pub fn xml(self) -> &'static str {
         match self {
@@ -133,8 +145,28 @@ impl PhType {
     pub fn is_title(self) -> bool {
         matches!(self, PhType::Title | PhType::CtrTitle)
     }
-    /// The prompt shown in an empty placeholder in Normal view.
+    /// The prompt shown in an empty placeholder in Normal view, in the interface's language
+    /// ([`set_arabic`]).
     pub fn prompt(self) -> &'static str {
+        if arabic() {
+            return match self {
+                PhType::Title | PhType::CtrTitle => "انقر لإضافة عنوان",
+                PhType::SubTitle => "انقر لإضافة عنوان فرعي",
+                PhType::Body | PhType::Obj => "انقر لإضافة نص",
+                PhType::Chart => "انقر الأيقونة لإضافة مخطط",
+                PhType::Table => "انقر الأيقونة لإضافة جدول",
+                PhType::Diagram => "انقر الأيقونة لإضافة رسم SmartArt",
+                PhType::Media => "انقر الأيقونة لإضافة وسائط",
+                PhType::Picture | PhType::ClipArt => "انقر الأيقونة لإضافة صورة",
+                PhType::Date => "التاريخ",
+                PhType::Footer => "التذييل",
+                PhType::Header => "الرأس",
+                other => other.english_prompt(),
+            };
+        }
+        self.english_prompt()
+    }
+    fn english_prompt(self) -> &'static str {
         match self {
             PhType::Title | PhType::CtrTitle => "Click to add title",
             PhType::SubTitle => "Click to add subtitle",

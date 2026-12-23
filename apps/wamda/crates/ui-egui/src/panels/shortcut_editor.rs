@@ -493,7 +493,7 @@ pub fn show(app: &mut WamdaApp, ctx: &egui::Context, t: &Tokens) {
                 for (n, k) in keys.iter().enumerate() {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(crate::menus::shortcut_text(k)).monospace());
-                        let r = ui.small_button("Remove");
+                        let r = ui.small_button(crate::i18n::tr("Remove"));
                         app.auto.add(&format!("shortcuts.removeKey.{n}"), r.rect, "Remove");
                         if r.clicked() {
                             let rest: Vec<&String> = keys.iter().filter(|x| *x != k).collect();

@@ -1,0 +1,23 @@
+[package]
+name = "warsha-suite"
+version = "2.4.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Warsha (ورشة): what the twelve apps share — the suite bar (home, new, open, save, export, language, app switcher), the start screen, recent files, and jumping from one app to another with the work."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+egui = "0.36"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+png = "0.17"
+log = "0.4"
+
+# Standalone checks use the Arabic build's egui (as every Warsha app does through its own patch).
+[workspace]
+
+[patch.crates-io]
+epaint = { path = "../epaint" }
+egui = { path = "../egui" }

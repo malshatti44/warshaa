@@ -203,13 +203,97 @@ pub fn report() -> Document {
     d
 }
 
+/// `d` as an Arabic document: A4, every paragraph right to left.
+fn arabic(mut blocks: Vec<Paragraph>, title: &str) -> Document {
+    let mut d = Document::new();
+    d.last_section.page_w = 595.3;
+    d.last_section.page_h = 841.9;
+    d.core.title = title.into();
+    d.styles.default_chr.lang_bidi = Some("ar-SA".into());
+    for p in &mut blocks {
+        p.props.bidi = Some(true);
+    }
+    d.body = blocks.into_iter().map(para_block).collect();
+    d
+}
+
+/// A formal letter in Arabic.
+pub fn letter_ar() -> Document {
+    let date = crate::cmd::insert::format_date("yyyy/MM/dd");
+    let mut subject = para("");
+    add(&mut subject, "الموضوع: ", bold());
+    add(&mut subject, "اكتب موضوع الخطاب هنا", CharProps::default());
+    arabic(
+        vec![
+            styled("اسم الجهة أو المرسل", "Title"),
+            para(&format!("التاريخ: {date}")),
+            para(""),
+            para("السيد/ة: اسم المستلم المحترم/ة"),
+            para("المنصب، الجهة"),
+            para(""),
+            para("السلام عليكم ورحمة الله وبركاته،"),
+            subject,
+            para("ابدأ بجملة توضّح سبب الخطاب. اجعل الفقرات قصيرة ومحددة، ثم اذكر المطلوب أو الخطوة التالية بوضوح."),
+            para("نشكر لكم حسن تعاونكم."),
+            para("وتفضلوا بقبول فائق الاحترام والتقدير،"),
+            para(""),
+            para("الاسم"),
+            para("المسمى الوظيفي"),
+        ],
+        "خطاب رسمي",
+    )
+}
+
+/// A one-page Arabic résumé.
+pub fn resume_ar() -> Document {
+    let mut b = vec![styled("الاسم الكامل", "Title"), para("المسمى الوظيفي · name@example.com · المدينة")];
+    b.push(styled("نبذة", "Heading1"));
+    b.push(para("سطران عن خبرتك وما تتميز به، وما الذي تبحث عنه."));
+    for (head, items) in [
+        ("الخبرات", vec![("المسمى الوظيفي، اسم الجهة", "2022 – الآن"), ("المسمى الوظيفي، اسم الجهة", "2018 – 2022")]),
+        ("التعليم", vec![("الشهادة والتخصص، اسم الجامعة", "2018")]),
+        ("المهارات", vec![("اذكر أهم خمس مهارات تناسب الوظيفة", "")]),
+        ("اللغات", vec![("العربية، الإنجليزية", "")]),
+    ] {
+        b.push(styled(head, "Heading1"));
+        for (what, when) in items {
+            let mut p = para(what);
+            if !when.is_empty() {
+                add(&mut p, &format!("  ({when})"), italic());
+            }
+            b.push(p);
+        }
+    }
+    arabic(b, "سيرة ذاتية")
+}
+
+/// An Arabic report with a title and sections.
+pub fn report_ar() -> Document {
+    arabic(
+        vec![
+            styled("عنوان التقرير", "Title"),
+            styled("العنوان الفرعي أو التاريخ", "Subtitle"),
+            styled("الملخص", "Heading1"),
+            para("لخّص النتائج في جملتين أو ثلاث."),
+            styled("المقدمة", "Heading1"),
+            para("اشرح السياق والسؤال الذي يجيب عنه التقرير."),
+            styled("النتائج", "Heading1"),
+            styled("النتيجة الأولى", "Heading2"),
+            para("اعرض الدليل باختصار."),
+            styled("التوصيات", "Heading1"),
+            para("اذكر الخطوات المقترحة بعد ذلك."),
+        ],
+        "تقرير",
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn samples_are_valid() {
-        for d in [sample_document(), letter(), resume(), report()] {
+        for d in [sample_document(), letter(), resume(), report(), letter_ar(), resume_ar(), report_ar()] {
             assert!(d.word_count() > 5);
             let l = satr_layout::layout(&d, &mut satr_layout::LayoutCache::new(), &Default::default());
             assert!(!l.pages.is_empty());

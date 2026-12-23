@@ -44,13 +44,3 @@ pub fn show(app: &mut ReeshaApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The app bar button that opens and closes the panel.
-pub fn button(app: &mut ReeshaApp, ui: &mut egui::Ui, tint: egui::Color32) {
-    let label = egui::RichText::new(tl!("Assistant")).color(tint).size(12.0);
-    let icon = egui::Image::new(crate::icons::source("wand-sparkles")).fit_to_exact_size(egui::vec2(14.0, 14.0)).tint(tint);
-    let b = egui::Button::image_and_text(icon, label).frame(false).selected(app.assistant.open);
-    if ui.add(b).on_hover_text(tl!("Warsha Assistant: ask, and it does it in the app")).clicked() {
-        app.assistant.toggle();
-    }
-}

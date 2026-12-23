@@ -79,6 +79,7 @@ pub fn language_picker(ui: &mut egui::Ui) {
 
 fn apply(arabic: bool) {
     ARABIC.store(arabic, Ordering::Relaxed);
+    minbar_model::set_arabic(arabic);
     egui::epaint::text::bidi::set_prefer_rtl(arabic);
     if let Ok(mut cache) = cache().lock() {
         cache.clear();
@@ -91,6 +92,10 @@ fn cache() -> &'static Mutex<HashMap<String, Option<String>>> {
 
 /// `text` in Arabic, or `None` to show it as it is (English interface, or no translation).
 pub fn translate(text: &str) -> Option<String> {
+    // A language is always written in its own name, so whoever wants it can read it.
+    if text == "English" {
+        return None;
+    }
     if !is_arabic() || text.trim().is_empty() || text.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c)) {
         return None;
     }

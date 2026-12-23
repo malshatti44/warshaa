@@ -32,6 +32,7 @@ impl kashf_chart::Measure for EguiMeasure<'_> {
 /// Paints `chart` (not necessarily on the sheet: the Recommended Charts preview) scaled to fit
 /// `rect`.
 pub fn paint_chart(p: &Painter, rect: Rect, wb: &Workbook, sheet: usize, chart: &kashf_engine::model::Chart) {
+    let _verbatim = crate::i18n::verbatim();
     let (w, h) = (chart.anchor.width.max(1.0), chart.anchor.height.max(1.0));
     let z = (rect.width() / w).min(rect.height() / h);
     if !(z.is_finite() && z > 0.0) {
@@ -199,6 +200,7 @@ fn area_mesh(v: &[Pos2], col: Color32) -> egui::Mesh {
 /// alignment and vertical anchor. Shapes other than text boxes default to white text centred in
 /// the shape; text boxes to black text at the top left.
 fn paint_shape_text(p: &Painter, wb: &Workbook, sp: &kashf_engine::model::Shape, r: Rect, z: f32) {
+    let _verbatim = crate::i18n::verbatim();
     use kashf_engine::model::{ShapeTextAlign, ShapeTextAnchor};
     let f = &sp.format;
     let text_box = sp.kind == ShapeKind::TextBox;
@@ -424,6 +426,7 @@ pub fn slicer_layout(rect: Rect, z: f32, n: usize, columns: u32) -> SlicerLayout
 }
 
 fn paint_slicers(app: &SheetApp, p: &Painter, geo: &Geo, wb: &Workbook, si: usize, sh: &Sheet) {
+    let _verbatim = crate::i18n::verbatim();
     let tk = theme::Tokens::get(p.ctx());
     for sl in &sh.slicers {
         let r = anchor_rect(geo, sh, &sl.anchor);

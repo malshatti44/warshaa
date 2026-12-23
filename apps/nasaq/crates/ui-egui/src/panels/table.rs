@@ -141,7 +141,7 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     });
     if ui
         .button(crate::rtl::widget(ui, crate::i18n::tr(&app.ui.language, "Distribute Rows Evenly")))
-        .on_hover_text("Equal fixed heights for the selected rows; cell text may become overset.")
+        .on_hover_text(crate::i18n::tr(&app.ui.language, "Equal fixed heights for the selected rows; cell text may become overset."))
         .clicked()
         && let Err(e) = app.run("table.distributeRows", json!({}))
     {

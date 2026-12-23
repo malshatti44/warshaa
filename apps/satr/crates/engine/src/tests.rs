@@ -4194,6 +4194,16 @@ fn review_language_validates_tags_and_marks_text_unchecked() {
 /// documents and opened plain text are written in it; the untouched first document switches,
 /// a document with changes never does, and templates stay English.
 #[test]
+fn a_new_arabic_document_reads_right_to_left() {
+    let mut s = s();
+    run(&mut s, "file.new", json!({"rtl": true}));
+    assert_eq!(s.doc.styles.default_para.bidi, Some(true));
+    assert!(!s.dirty && !s.can_undo(), "no change to save or undo");
+    run(&mut s, "file.new", json!({}));
+    assert_eq!(s.doc.styles.default_para.bidi, None);
+}
+
+#[test]
 fn new_documents_follow_the_editing_language() {
     polish_test_dictionary();
     let mut s = s();

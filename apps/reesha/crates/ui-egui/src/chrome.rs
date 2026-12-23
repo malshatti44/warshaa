@@ -87,11 +87,6 @@ pub fn app_bar(app: &mut ReeshaApp, ui: &mut Ui) {
                     app.ui.palette_query.clear();
                 }
             }
-            #[cfg(not(target_arch = "wasm32"))]
-            {
-                ui.add_space(8.0);
-                crate::assistant_panel::button(app, ui, t.text);
-            }
             if discord {
                 ui.add_space(10.0);
                 crate::community::discord_button(app, ui, false);

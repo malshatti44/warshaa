@@ -30,6 +30,42 @@ pub(crate) fn set_current(language: &'static str) {
     CURRENT.with(|c| c.set(language));
     // Arabic reads right to left even when a label starts with a Latin word.
     egui::epaint::text::bidi::set_prefer_rtl(language == "ar");
+    // Panel titles, columns and dialogs drawn from plain English are translated as egui lays them
+    // out; names from the project are drawn under [`verbatim`].
+    egui::widget_text::set_label_translator(Some(label));
+}
+
+thread_local! {
+    static VERBATIM: Cell<u32> = const { Cell::new(0) };
+}
+
+/// While this is alive, text is drawn exactly as it is (layer, footage and composition names).
+pub(crate) struct Verbatim(());
+
+pub(crate) fn verbatim() -> Verbatim {
+    VERBATIM.with(|v| v.set(v.get() + 1));
+    Verbatim(())
+}
+
+impl Drop for Verbatim {
+    fn drop(&mut self) {
+        VERBATIM.with(|v| v.set(v.get().saturating_sub(1)));
+    }
+}
+
+/// The Arabic for a label drawn from plain English: the panels' rows, then `ar_labels.tsv`, then
+/// the menu tree's labels. `None` in every other language.
+fn label(text: &str) -> Option<String> {
+    static LABELS: OnceLock<Index> = OnceLock::new();
+    if current() != "ar" || VERBATIM.with(Cell::get) > 0 || !text.starts_with(|c: char| c.is_ascii_uppercase()) {
+        return None;
+    }
+    let labels = LABELS.get_or_init(|| {
+        let menu = super::ar::MENU.iter().map(|(_, english, arabic)| (*english, *arabic));
+        let rows = include_str!("ar_labels.tsv").lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once('\t'));
+        menu.chain(rows).chain(super::ar::UI.iter().copied()).collect()
+    });
+    labels.get(text).map(|arabic| arabic.to_string())
 }
 
 /// The language [`tr`] and [`tr_args`] are using.

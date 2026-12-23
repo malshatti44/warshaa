@@ -246,11 +246,6 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
                     if app.ui.window == MainWindow::Edit { "Edit" } else { "Mix" }
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    #[cfg(not(target_arch = "wasm32"))]
-                    {
-                        crate::assistant_panel::button(app, ui);
-                        ui.add_space(12.0);
-                    }
                     ui.label(egui::RichText::new(title).color(t.text_dim));
                 });
             });

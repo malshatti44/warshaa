@@ -309,9 +309,9 @@
 	Editor	المحرر
 	Effects	تأثيرات
 	Emboss	نقش بارز
-	Encrypt with Password	حفر
-	English (United States)	التشفير بكلمة مرور
-	Engrave	الإنجليزية (الولايات المتحدة)
+	Encrypt with Password	التشفير بكلمة مرور
+	English (United States)	الإنجليزية (الولايات المتحدة)
+	Engrave	حفر
 	Enter page number:	أدخل رقم الصفحة:
 	Envelopes	الأظرف
 	Eraser	ممحاة
@@ -1228,7 +1228,7 @@
 	No Glow	بلا توهج
 	No Soft Edges	بلا حواف ناعمة
 	Glow Colors	ألوان التوهج
-	Weight	السماكة
+	Weight	الوزن
 	Shadow, glow and soft edges	الظل والتوهج والحواف الناعمة
 	Offset: Bottom Right	إزاحة: أسفل اليمين
 	Offset: Bottom	إزاحة: أسفل

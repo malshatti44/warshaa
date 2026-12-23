@@ -366,10 +366,15 @@ fn app_creator<'a>(
             // With the preference on, last session's files come back first; files named on
             // the command line open after them, in front (#442).
             app.reopen_last_files(&files);
-            for f in files {
-                app.open_path(&f);
+            for f in &files {
+                app.open_path(f);
             }
         }
+        // The start screen, unless something was asked for (files, the last session, a script).
+        let home = files.is_empty() && !app.reopen_last_session && control_file.is_none();
+        app.suite.enable(&cc.egui_ctx, home);
+        let recent: Vec<String> = app.recent.iter().map(|r| r.path.clone()).collect();
+        app.suite.seed_recents(&recent);
         for (k, v) in options {
             if let Err(e) = app.set_option(&k, &v) {
                 log::warn!("--{k} {v}: {e}");

@@ -85,10 +85,3 @@ pub fn show(app: &mut WatheeqApp, ui: &mut egui::Ui) {
         open_result(app, &path);
     }
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn button(app: &mut WatheeqApp, ui: &mut egui::Ui, size: f32) {
-    if crate::icons::button(ui, "wand-sparkles", size, app.assistant.open, tl!("Warsha Assistant: ask, and it does it in the app")).clicked() {
-        app.assistant.toggle();
-    }
-}

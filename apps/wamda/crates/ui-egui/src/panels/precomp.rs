@@ -132,7 +132,7 @@ pub fn dialog(app: &mut WamdaApp, ctx: &egui::Context, t: &Tokens) {
             );
         });
         ui.add_space(6.0);
-        let r = ui.radio_value(&mut d.leave, false, "Move all attributes into the new composition");
+        let r = ui.radio_value(&mut d.leave, false, crate::i18n::tr("Move all attributes into the new composition"));
         app.auto.add("dialog.precompose.move", r.rect, "Move all attributes");
         ui.label(
             egui::RichText::new(tr("Use this option to place the currently selected layers together into a new intermediate composition."))

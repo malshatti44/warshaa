@@ -336,7 +336,7 @@
 	Add Vector Mask	إضافة قناع متجهي
 	Vector Mask from Current Path	قناع متجهي من المسار الحالي
 	Create Clipping Mask	إنشاء قناع قص
-	Release Clipping Mask	تحرير قناع القص
+	Release Clipping Mask	فك قناع القص
 	Smart Objects	الكائنات الذكية
 	Smart Object	كائن ذكي
 	Convert to Smart Object	التحويل إلى كائن ذكي
@@ -373,10 +373,10 @@
 	Duplicate Frame	تكرار الإطار
 	Frame from Layers	إطار من الطبقات
 	Video Frames to Layers…	إطارات الفيديو إلى طبقات…
-	Rasterize	تنقيط
-	Rasterize Type	تنقيط النص
-	Rasterize Type Layer	تنقيط طبقة النص
-	Rasterize Shape	تنقيط الشكل
+	Rasterize	تحويل إلى نقطي
+	Rasterize Type	تحويل النص إلى نقطي
+	Rasterize Type Layer	تحويل طبقة النص إلى نقطي
+	Rasterize Shape	تحويل الشكل إلى نقطي
 	New Guide Layout…	تخطيط أدلة جديد…
 	New Guides From Shape	أدلة جديدة من الشكل
 	Lock Layers…	قفل الطبقات…
@@ -488,7 +488,7 @@
 	Save Default Type Styles	حفظ أنماط النص الافتراضية
 	Deselect	إلغاء التحديد
 	Reselect	إعادة التحديد
-	Inverse	عكس
+	Inverse	عكس التحديد
 	Inverse Selection	عكس التحديد
 	Similar	المتشابه
 	Color Range…	نطاق اللون…
@@ -1572,7 +1572,7 @@
 	Click to fill similar colours	انقر لتعبئة الألوان المتشابهة
 	Clone Stamp Tool	أداة ختم الاستنساخ
 	Color Burn	حرق اللون
-	Color Dodge	تفادي اللون
+	Color Dodge	تفتيح اللون
 	Color Dynamics	ديناميكيات الألوان
 	Color Overlay	تراكب لوني
 	Comic Book	كتاب مصوّر
@@ -1670,7 +1670,7 @@
 	Move Tool	أداة النقل
 	Could not use the move tool because the layer is locked.	تعذّر استخدام أداة النقل لأن الطبقة مقفلة.
 	Could not complete the Free Transform command because the layer is locked.	تعذّر إكمال أمر التحويل الحر لأن الطبقة مقفلة.
-	Multiply	ضرب
+	Multiply	مضاعفة
 	My Brushes	فُرشي
 	Neutrals	المحايدات
 	New Workspace	مساحة عمل جديدة
@@ -1720,8 +1720,8 @@
 	Quick Mask	القناع السريع
 	Quick Selection Tool	أداة التحديد السريع
 	Radial	شعاعي
-	Rasterize Layer	تنقيط الطبقة
-	Rasterize Layers	تنقيط الطبقات
+	Rasterize Layer	تحويل الطبقة إلى نقطي
+	Rasterize Layers	تحويل الطبقات إلى نقطي
 	Ratio	النسبة
 	Recent	الأخيرة
 	Rectangle Tool	أداة المستطيل
@@ -1978,9 +1978,9 @@
 	Zoom with scroll wheel	التكبير بعجلة التمرير
 	Zoom with trackpad pinch	التكبير بقرص لوحة اللمس
 	Pass Through	تمرير عبر
-	Dissolve	تلاشي متناثر
+	Dissolve	ذوبان
 	Darker Color	لون أغمق
-	Linear Dodge (Add)	تفادي خطي (إضافة)
+	Linear Dodge (Add)	تفتيح خطي (إضافة)
 	Lighter Color	لون أفتح
 	Soft Light	ضوء ناعم
 	Hard Light	ضوء قوي
@@ -2042,9 +2042,9 @@
 	Fill Layer	طبقة تعبئة
 	Smart Object Layer	طبقة كائن ذكي
 	Create Warped Text	إنشاء نص ملتوٍ
-	Rasterize Smart Object	تنقيط الكائن الذكي
-	Rasterize Fill Content	تنقيط محتوى التعبئة
-	Rasterize Layer Style	تنقيط نمط الطبقة
+	Rasterize Smart Object	تحويل الكائن الذكي إلى نقطي
+	Rasterize Fill Content	تحويل محتوى التعبئة إلى نقطي
+	Rasterize Layer Style	تحويل نمط الطبقة إلى نقطي
 	Unlock: picking a preset replaces these settings	إلغاء القفل: اختيار إعداد مسبق يستبدل هذه الإعدادات
 	Lock: keep these settings when picking another preset	قفل: الإبقاء على هذه الإعدادات عند اختيار إعداد مسبق آخر
 	Diameter:	القطر:
@@ -2351,7 +2351,7 @@ fontWeight	Italic	مائل
 	Transparency Threshold	عتبة الشفافية
 	Opacity Threshold	عتبة العتامة
 	Retoush — Screen Color Picker	ريتوش — منتقي ألوان الشاشة
-	Rasterize svg groups deeper than	تنقيط مجموعات SVG الأعمق من
+	Rasterize svg groups deeper than	التحويل إلى نقطي: مجموعات SVG الأعمق من
 	0 turns this threshold off; SVG groups nested deeper than 100 levels are always rasterized.	القيمة 0 توقف هذه العتبة؛ مجموعات SVG المتداخلة لأعمق من 100 مستوى تُنقّط دائماً.
 	Rule of Thirds	قاعدة الأثلاث
 	Triangle	مثلث
@@ -3254,7 +3254,7 @@ cameraData	Lens	العدسة
 	Transition	الانتقال
 	Trap	التراكب اللوني
 	Tree	شجرة
-	Trim	حدود التشذيب
+	Trim	تشذيب
 	Turbulent	مضطرب
 	Twirl	دوّامة
 	Twist	لَيّ

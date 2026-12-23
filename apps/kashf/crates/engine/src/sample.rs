@@ -10,23 +10,118 @@ use crate::{DocState, Session};
 
 pub const SAMPLES: &[(&str, &str)] = &[("budget", "Household Budget"), ("sales", "Quarterly Sales Dashboard"), ("grades", "Gradebook")];
 
+/// The samples again in Arabic (`budget-ar`…): the same workbook, right to left, its words from [`AR`].
+const TITLES_AR: &[(&str, &str)] = &[("budget-ar", "ميزانية شهرية"), ("sales-ar", "تقرير المبيعات"), ("grades-ar", "كشف الدرجات")];
+
+/// What each text in the samples says in Arabic.
+const AR: &[(&str, &str)] = &[
+    ("Monthly Budget — October 2026", "الميزانية الشهرية"),
+    ("Category", "البند"),
+    ("Budget", "الميزانية"),
+    ("Actual", "المصروف"),
+    ("Difference", "الفرق"),
+    ("% Used", "نسبة الصرف"),
+    ("Rent", "الإيجار"),
+    ("Groceries", "البقالة"),
+    ("Utilities", "الكهرباء والماء"),
+    ("Transport", "المواصلات"),
+    ("Internet & phone", "الإنترنت والهاتف"),
+    ("Insurance", "التأمين"),
+    ("Dining out", "المطاعم"),
+    ("Entertainment", "الترفيه"),
+    ("Savings", "الادخار"),
+    ("Art supplies", "أدوات الرسم"),
+    ("Total", "المجموع"),
+    ("Budget vs Actual", "الميزانية مقابل المصروف"),
+    ("Student", "الطالب"),
+    ("Essay", "المقال"),
+    ("Midterm", "منتصف الفصل"),
+    ("Project", "المشروع"),
+    ("Final", "النهائي"),
+    ("Average", "المعدل"),
+    ("Grade", "التقدير"),
+    ("Amara Okafor", "أحمد سالم"),
+    ("Bruno Silva", "بدر ناصر"),
+    ("Chen Wei", "جاسم علي"),
+    ("Dana Kowalski", "دانة خالد"),
+    ("Elif Yılmaz", "ريم عبدالله"),
+    ("Farid Haddad", "فهد يوسف"),
+    ("Grace Mensah", "مريم حسن"),
+    ("Hiro Tanaka", "نورة سعد"),
+    ("Quarterly Sales Dashboard", "لوحة المبيعات الفصلية"),
+    ("Fiscal year 2026 · all figures in USD", "أرقام توضيحية: ضع أرقامك مكانها"),
+    ("Region", "الفرع"),
+    ("Q1", "الربع الأول"),
+    ("Q2", "الربع الثاني"),
+    ("Q3", "الربع الثالث"),
+    ("Q4", "الربع الرابع"),
+    ("Growth", "النمو"),
+    ("Trend", "الاتجاه"),
+    ("North", "الشمال"),
+    ("South", "الجنوب"),
+    ("East", "الشرق"),
+    ("West", "الغرب"),
+    ("Central", "الوسط"),
+    ("Online", "المتجر الإلكتروني"),
+    ("Revenue by Region", "الإيرادات حسب الفرع"),
+    ("Share of Annual Total", "الحصة من مجموع السنة"),
+    ("Best region", "أفضل فرع"),
+    ("Average quarter", "متوسط الربع"),
+    ("Online share", "حصة المتجر الإلكتروني"),
+    ("Year-over-year", "النمو خلال السنة"),
+    ("Q4 vs Q1 growth for each region.", "نمو الربع الرابع مقارنة بالأول لكل فرع."),
+];
+
+/// A sample being built, and whether it speaks Arabic.
+struct Sample {
+    session: Session,
+    ar: bool,
+}
+
+/// The words of a command's parameters in Arabic: only what a reader sees (values, titles, notes)
+/// and the column names that go with it, never styles or ids.
+fn arabic(p: &mut serde_json::Value) {
+    fn words(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::String(s) => {
+                if let Some((_, ar)) = AR.iter().find(|(en, _)| en == s) {
+                    *s = (*ar).to_string();
+                }
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(words),
+            _ => {}
+        }
+    }
+    if let Some(o) = p.as_object_mut() {
+        for key in ["values", "title", "text", "column"] {
+            if let Some(v) = o.get_mut(key) {
+                words(v);
+            }
+        }
+    }
+}
+
 pub fn title(name: &str) -> String {
-    SAMPLES.iter().find(|(n, _)| *n == name).map(|(_, t)| t.to_string()).unwrap_or_else(|| "Sample".into())
+    SAMPLES.iter().chain(TITLES_AR).find(|(n, _)| *n == name).map(|(_, t)| t.to_string()).unwrap_or_else(|| "Sample".into())
 }
 
 /// Builds a sample by replaying commands (so samples also exercise the command layer).
 pub fn build(name: &str) -> Option<Workbook> {
-    let mut s = Session::new();
+    let full = name;
+    let ar = name.ends_with("-ar");
+    let name = name.trim_end_matches("-ar");
+    let mut s = Sample { session: Session::new(), ar };
     let mut wb = Workbook::new();
     if let Some(sh) = wb.sheet_mut(0) {
         sh.name = match name {
-            "budget" => "Budget".into(),
-            "sales" => "Sales".into(),
-            "grades" => "Grades".into(),
+            "budget" => if ar { "الميزانية" } else { "Budget" }.into(),
+            "sales" => if ar { "المبيعات" } else { "Sales" }.into(),
+            "grades" => if ar { "الدرجات" } else { "Grades" }.into(),
             _ => return None,
         };
+        sh.right_to_left = ar;
     }
-    s.add_document(DocState::new(wb, None, title(name)));
+    s.session.add_document(DocState::new(wb, None, title(full)));
     let ok = match name {
         "budget" => budget(&mut s),
         "sales" => sales(&mut s),
@@ -36,7 +131,7 @@ pub fn build(name: &str) -> Option<Workbook> {
     if !ok {
         return None;
     }
-    let mut wb = (*s.doc().ok()?.wb).clone();
+    let mut wb = (*s.session.doc().ok()?.wb).clone();
     wb.active_sheet = 0;
     if let Some(sh) = wb.sheet_mut(0) {
         sh.view_active = kashf_core::CellRef::default();
@@ -44,8 +139,11 @@ pub fn build(name: &str) -> Option<Workbook> {
     Some(wb)
 }
 
-fn run(s: &mut Session, id: &str, p: serde_json::Value) -> bool {
-    match s.execute(id, p) {
+fn run(s: &mut Sample, id: &str, mut p: serde_json::Value) -> bool {
+    if s.ar {
+        arabic(&mut p);
+    }
+    match s.session.execute(id, p) {
         Ok(_) => true,
         Err(e) => {
             log::warn!("sample: {id} failed: {e}");
@@ -54,7 +152,15 @@ fn run(s: &mut Session, id: &str, p: serde_json::Value) -> bool {
     }
 }
 
-fn sales(s: &mut Session) -> bool {
+fn sales(s: &mut Sample) -> bool {
+    // Arabic: no currency, so the figures suit any country.
+    let money = if s.ar { "#,##0" } else { "\"$\"#,##0" };
+    let sheet = if s.ar { "'المبيعات'" } else { "Sales" };
+    let best = if s.ar {
+        "=INDEX(Sales[الفرع],MATCH(MAX(Sales[المجموع]),Sales[المجموع],0))"
+    } else {
+        "=INDEX(Sales[Region],MATCH(MAX(Sales[Total]),Sales[Total],0))"
+    };
     let rows = json!([
         ["Region", "Q1", "Q2", "Q3", "Q4", "Total", "Growth", "Trend"],
         ["North", 48200, 51340, 56010, 61870],
@@ -81,7 +187,7 @@ fn sales(s: &mut Session) -> bool {
     }
     ok &= run(s, "table.totalFunction", json!({"table": "Sales", "column": "Growth", "function": "average"}));
     ok &= run(s, "table.totalFunction", json!({"table": "Sales", "column": "Trend", "function": "none"}));
-    ok &= run(s, "home.numberFormat", json!({"range": "C5:G11", "code": "\"$\"#,##0"}));
+    ok &= run(s, "home.numberFormat", json!({"range": "C5:G11", "code": money}));
     ok &= run(s, "home.numberFormat", json!({"range": "H5:H11", "code": "0.0%"}));
     ok &= run(s, "home.conditionalFormat", json!({"range": "G5:G10", "rule": {"type": "dataBar", "color": "#5B9BD5"}}));
     ok &= run(s, "home.conditionalFormat", json!({"range": "H5:H10", "rule": {"type": "iconSet", "set": "3Arrows"}}));
@@ -95,15 +201,15 @@ fn sales(s: &mut Session) -> bool {
     // Pie of totals.
     ok &=
         run(s, "insert.chart", json!({"range": "B4:B10", "type": "pie", "title": "Share of Annual Total", "at": "K19", "width": 460, "height": 260}));
-    if let Ok(d) = s.doc_mut() {
+    if let Ok(d) = s.session.doc_mut() {
         let wb = Arc::make_mut(&mut d.wb);
         if let Some(sh) = wb.sheet_mut(0)
             && let Some(c) = sh.charts.last_mut()
         {
             c.series = vec![kashf_model::Series {
-                name: Some("Sales!$G$4".into()),
-                categories: Some("Sales!$B$5:$B$10".into()),
-                values: "Sales!$G$5:$G$10".into(),
+                name: Some(format!("{sheet}!$G$4")),
+                categories: Some(format!("{sheet}!$B$5:$B$10")),
+                values: format!("{sheet}!$G$5:$G$10"),
                 bubble_sizes: None,
                 color: None,
                 secondary: false,
@@ -114,11 +220,11 @@ fn sales(s: &mut Session) -> bool {
         }
     }
     ok &= run(s, "range.setValues", json!({"range": "B14", "values": [["Best region"], ["Average quarter"], ["Online share"], ["Year-over-year"]]}));
-    ok &= run(s, "cell.set", json!({"cell": "C14", "input": "=INDEX(Sales[Region],MATCH(MAX(Sales[Total]),Sales[Total],0))"}));
+    ok &= run(s, "cell.set", json!({"cell": "C14", "input": best}));
     ok &= run(s, "cell.set", json!({"cell": "C15", "input": "=AVERAGE(C5:F10)"}));
     ok &= run(s, "cell.set", json!({"cell": "C16", "input": "=G10/SUM(G5:G10)"}));
     ok &= run(s, "cell.set", json!({"cell": "C17", "input": "=SUM(F5:F10)/SUM(C5:C10)-1"}));
-    ok &= run(s, "home.numberFormat", json!({"range": "C15", "code": "\"$\"#,##0"}));
+    ok &= run(s, "home.numberFormat", json!({"range": "C15", "code": money}));
     ok &= run(s, "home.numberFormat", json!({"range": "C16:C17", "code": "0.0%"}));
     ok &= run(s, "home.bold", json!({"range": "B14:B17", "on": true}));
     ok &= run(s, "home.borders", json!({"range": "B14:C17", "preset": "outside"}));
@@ -128,7 +234,7 @@ fn sales(s: &mut Session) -> bool {
     ok
 }
 
-fn budget(s: &mut Session) -> bool {
+fn budget(s: &mut Sample) -> bool {
     let rows = json!([
         ["Category", "Budget", "Actual", "Difference", "% Used"],
         ["Rent", 1850, 1850],
@@ -156,7 +262,7 @@ fn budget(s: &mut Session) -> bool {
     ok &= run(s, "cell.set", json!({"cell": "F15", "input": "=D15/C15"}));
     ok &= run(s, "home.cellStyle", json!({"range": "B4:F4", "name": "Heading 3"}));
     ok &= run(s, "home.cellStyle", json!({"range": "B15:F15", "name": "Total"}));
-    ok &= run(s, "home.numberFormat", json!({"range": "C5:E15", "format": "Accounting"}));
+    ok &= run(s, "home.numberFormat", if s.ar { json!({"range": "C5:E15", "code": "#,##0.00"}) } else { json!({"range": "C5:E15", "format": "Accounting"}) });
     ok &= run(s, "home.numberFormat", json!({"range": "F5:F15", "code": "0%"}));
     ok &= run(
         s,
@@ -173,7 +279,7 @@ fn budget(s: &mut Session) -> bool {
     ok
 }
 
-fn grades(s: &mut Session) -> bool {
+fn grades(s: &mut Sample) -> bool {
     let rows = json!([
         ["Student", "Essay", "Midterm", "Project", "Final", "Average", "Grade"],
         ["Amara Okafor", 92, 88, 95, 91],
@@ -186,12 +292,13 @@ fn grades(s: &mut Session) -> bool {
         ["Hiro Tanaka", 59, 64, 70, 62],
     ]);
     let mut ok = run(s, "range.setValues", json!({"range": "A1", "values": rows}));
+    let [a, b, c, d, f] = if s.ar { ["ممتاز", "جيد جدًا", "جيد", "مقبول", "ضعيف"] } else { ["A", "B", "C", "D", "F"] };
     for r in 2..=9 {
         ok &= run(s, "cell.set", json!({"cell": format!("F{r}"), "input": format!("=AVERAGE(B{r}:E{r})")}));
         ok &= run(
             s,
             "cell.set",
-            json!({"cell": format!("G{r}"), "input": format!("=IFS(F{r}>=90,\"A\",F{r}>=80,\"B\",F{r}>=70,\"C\",F{r}>=60,\"D\",TRUE,\"F\")")}),
+            json!({"cell": format!("G{r}"), "input": format!("=IFS(F{r}>=90,\"{a}\",F{r}>=80,\"{b}\",F{r}>=70,\"{c}\",F{r}>=60,\"{d}\",TRUE,\"{f}\")")}),
         );
     }
     ok &= run(s, "home.numberFormat", json!({"range": "F2:F9", "code": "0.0"}));
@@ -200,7 +307,7 @@ fn grades(s: &mut Session) -> bool {
     ok &= run(
         s,
         "home.conditionalFormat",
-        json!({"range": "G2:G9", "rule": {"type": "cellIs", "operator": "equal", "value": "A", "preset": "greenFillDarkGreenText"}}),
+        json!({"range": "G2:G9", "rule": {"type": "cellIs", "operator": "equal", "value": a, "preset": "greenFillDarkGreenText"}}),
     );
     ok &= run(s, "home.conditionalFormat", json!({"range": "F2:F9", "rule": {"type": "dataBar", "color": "#63BE7B"}}));
     ok
@@ -209,4 +316,19 @@ fn grades(s: &mut Session) -> bool {
 /// A blank sheet (for callers that need one without a session).
 pub fn blank_sheet(name: &str) -> Sheet {
     Sheet::new(name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn arabic_samples_build_in_arabic() {
+        for (name, title_ar) in TITLES_AR {
+            assert_eq!(title(name), *title_ar);
+            let wb = build(name).unwrap_or_else(|| panic!("{name} doesn't build"));
+            assert!(wb.sheet(0).is_some_and(|s| s.right_to_left), "{name} reads right to left");
+        }
+        assert!(SAMPLES.iter().all(|(n, _)| build(n).is_some()));
+    }
 }
