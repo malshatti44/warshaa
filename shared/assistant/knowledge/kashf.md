@@ -5,7 +5,7 @@ with "=", tables, charts, sorting and filters. Most work is done with the tools 
 `format_range`, `insert_chart`, `create_table`, `sort_range`, `filter`); `run_command` covers the rest.
 
 ## Working like a professional analyst
-- Read before changing: `document_info` (sheets, used ranges, selection) and `read_range` (values, or `formulas:true`).
+- Read before changing: `document_info` (sheets, used ranges, selection) and `read_range` (values, or `formulas:true`). `look` shows the sheet as the user sees it.
 - Layout of a good sheet: a header row (bold, filled, centred), one column per field, one row per record, no empty
   rows inside the data, totals below with formulas, numbers right-aligned with a number format.
 - Use formulas, never typed results: totals `=SUM(B2:B10)`, average `=AVERAGE(...)`, count `=COUNTA(...)`,

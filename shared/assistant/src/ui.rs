@@ -423,6 +423,7 @@ impl Assistant {
             let r = ui.add(egui::Label::new(RichText::new(format!("• {ex}")).weak()).sense(egui::Sense::click()));
             if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 self.input = ex.to_string();
+                self.focus_input = true;
             }
         }
     }
@@ -789,7 +790,13 @@ fn entry_ui(ui: &mut egui::Ui, e: &Entry, arabic: bool) {
         }
         Entry::Error(t) => {
             ui.add_space(4.0);
-            ui.colored_label(v.error_fg_color, format!("{} {t}", if arabic { "تعذّر ذلك:" } else { "Couldn't do that:" }));
+            // The helper that carries out the work ships beside the app; without it nothing can run.
+            let text = if t.starts_with("cannot start") && !t.starts_with("cannot start the model") {
+                if arabic { "جزء من التطبيق ناقص. أعد تثبيته من برنامج ورشة ثم جرّب مرة ثانية." } else { "Part of this app is missing. Install it again from Warsha, then try once more." }.to_string()
+            } else {
+                format!("{} {t}", if arabic { "تعذّر ذلك:" } else { "Couldn't do that:" })
+            };
+            ui.colored_label(v.error_fg_color, text);
         }
     }
 }

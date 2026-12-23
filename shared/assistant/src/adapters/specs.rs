@@ -751,7 +751,7 @@ static KASHF: Spec = Spec {
         ("undo", "", ""),
         ("list_functions", "", ""),
     ],
-    look: None,
+    look: Some(("screenshot", r#"{"path": ""}"#)),
     opens: &[("open_workbook", "path")],
     saves: &[("save_workbook", "path")],
     hidden: |id| id.starts_with("file."),
