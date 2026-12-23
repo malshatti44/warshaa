@@ -30,7 +30,7 @@ fn view(app: &ReeshaApp) -> View<'static> {
             "en" => Lang::En,
             _ => Lang::Other,
         },
-        title: doc.map(|d| d.doc.name.clone()),
+        title: doc.map(|d| d.doc.title.clone()),
         path: doc.and_then(|d| d.path.clone()),
         has_work: doc.is_some(),
         assistant_open: app.assistant.open,

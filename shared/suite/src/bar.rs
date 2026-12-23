@@ -1,6 +1,6 @@
 //! The suite bar: the same row under every app's title bar.
 
-use egui::{Align2, Color32, CornerRadius, FontId, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
+use egui::{Color32, CornerRadius, FontId, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
 
 use crate::icons::{Icon, paint};
 use crate::{APPS_PER_ROW, Action, Lang, Suite, View, apps::APPS, handoff, link, paths};
@@ -272,7 +272,9 @@ pub(crate) fn app_tile(ui: &mut Ui, ink: &Ink, r: Rect, a: &'static crate::App, 
         ui.painter().image(t.id(), icon, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), tint);
     }
     let color = if installed { ink.text } else { ink.dim };
-    ui.painter().text(pos2(r.center().x, r.bottom() - 15.0), Align2::CENTER_CENTER, name, font(12.5), color);
+    // Laid out here: the painter's own text goes through the apps' Arabic names in any language.
+    let g = elided(ui, name, font(12.5), color, r.width());
+    ui.painter().galley(pos2(r.center().x - g.size().x / 2.0, r.bottom() - 15.0 - g.size().y / 2.0), g, color);
     let tip = match (ar, installed) {
         (true, true) => a.what_ar.to_string(),
         (true, false) => format!("{} (غير مثبّت)", a.what_ar),

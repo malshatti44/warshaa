@@ -118,6 +118,11 @@ impl Assistant {
         self.rtl = rtl;
     }
 
+    /// A row filled from the side opposite to where reading starts.
+    fn far_side(&self) -> Layout {
+        if self.arabic { Layout::left_to_right(Align::Center) } else { Layout::right_to_left(Align::Center) }
+    }
+
     fn t<'a>(&self, ar: &'a str, en: &'a str) -> &'a str {
         if self.arabic { ar } else { en }
     }
@@ -253,12 +258,16 @@ impl Assistant {
             .size_range(300.0..=720.0)
             .frame(Frame::NONE.fill(fill).inner_margin(Margin::symmetric(10, 8)))
             .show(ui, |ui| {
-                self.header(ui);
-                ui.separator();
-                match self.view {
-                    View::Settings => self.settings_view(ui),
-                    View::Chat => need = self.chat_view(ui, state),
-                }
+                // Arabic reads from the right: every row and paragraph starts there.
+                let from = if self.arabic { Align::Max } else { Align::Min };
+                ui.with_layout(Layout::top_down(from), |ui| {
+                    self.header(ui);
+                    ui.separator();
+                    match self.view {
+                        View::Settings => self.settings_view(ui),
+                        View::Chat => need = self.chat_view(ui, state),
+                    }
+                });
             });
         let w = r.response.rect.width();
         if (w - self.settings.width).abs() > 4.0 && !ui.ctx().input(|i| i.pointer.any_down()) {
@@ -275,7 +284,7 @@ impl Assistant {
         // The model's name goes under the title: beside it, the buttons overlap it in a narrow panel.
         ui.horizontal(|ui| {
             ui.label(RichText::new(self.t("مساعد ورشة", "Warsha Assistant")).strong().size(15.0));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.with_layout(self.far_side(), |ui| {
                 if ui.button("×").on_hover_text(self.t("إغلاق", "Close")).clicked() {
                     self.open = false;
                 }
@@ -365,6 +374,7 @@ impl Assistant {
             .hint_text(hint)
             .desired_rows(2)
             .desired_width(f32::INFINITY)
+            .horizontal_align(if self.arabic { Align::Max } else { Align::Min })
             .return_key(Some(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter)));
         let resp = ui.add(edit);
         if self.focus_input {
@@ -394,7 +404,7 @@ impl Assistant {
                     resp.request_focus();
                 }
             }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.with_layout(self.far_side(), |ui| {
                 ui.label(RichText::new(self.t("Enter للإرسال · Shift+Enter لسطر جديد", "Enter to send · Shift+Enter new line")).small().weak());
             });
         });
@@ -458,7 +468,7 @@ impl Assistant {
             frame.show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let head = ui
-                    .vertical(|ui| {
+                    .scope(|ui| {
                         ui.set_width(ui.available_width());
                         ui.spacing_mut().item_spacing.y = 2.0;
                         ui.add(egui::Label::new(RichText::new(title).strong()).selectable(false));
@@ -496,7 +506,8 @@ impl Assistant {
         ui.add_space(6.0);
         step(ui, 2, self.t("انسخ المفتاح والصقه هنا:", "Copy the key and paste it here:"), self.arabic);
         let hint = self.t("المفتاح", "The key");
-        let field = ui.add(TextEdit::singleline(&mut self.key_input).password(true).desired_width(f32::INFINITY).hint_text(hint));
+        let from = if self.arabic { Align::Max } else { Align::Min };
+        let field = ui.add(TextEdit::singleline(&mut self.key_input).password(true).desired_width(f32::INFINITY).horizontal_align(from).hint_text(hint));
         if field.changed() {
             self.try_error = None;
         }
@@ -818,8 +829,8 @@ fn examples(app: &str, arabic: bool) -> [&'static str; 4] {
 /// A numbered line of instructions.
 fn step(ui: &mut egui::Ui, n: u8, text: &str, arabic: bool) {
     let n = if arabic { digits(&n.to_string()) } else { n.to_string() };
-    ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new(format!("{n}.")).strong());
+    ui.horizontal_top(|ui| {
+        ui.label(RichText::new(n).strong());
         ui.label(text);
     });
 }

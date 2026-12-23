@@ -14,7 +14,7 @@ const TEMPLATES: &[Template] = &[
 ];
 
 const EXPORTS: &[Export] = &[
-    Export::new("composition.addToRenderQueue", "فيديو جاهز للنشر", "Video ready to post", "mp4"),
+    Export::new("renderQueue.add", "فيديو جاهز للنشر", "Video ready to post", "mp4"),
     Export::new("comp.saveFrameAs", "صورة من المشهد", "A picture of the frame", "png"),
     Export::new("file.exportLottie", "حركة للويب والتطبيقات", "Animation for web and apps", "json"),
     Export::new("comp.saveFrameAsPsd", "ملف Photoshop بالطبقات", "Layered Photoshop file", "psd"),
@@ -84,7 +84,7 @@ fn act(app: &mut WamdaApp, ctx: &egui::Context, action: Action) {
                 _ => (1920, 1080),
             };
             let name = if ar { "المشهد 1" } else { "Comp 1" };
-            let comp = json!({"name": name, "width": w, "height": h, "duration": 10, "fps": 30});
+            let comp = json!({"name": name, "width": w, "height": h, "duration": 10, "frameRate": 30});
             invoke(app, ctx, "file.newProject", json!({})).and_then(|()| invoke(app, ctx, "comp.new", comp))
         }
         Action::Open => invoke(app, ctx, "file.open", json!({})),
@@ -92,7 +92,7 @@ fn act(app: &mut WamdaApp, ctx: &egui::Context, action: Action) {
         Action::Save => invoke(app, ctx, "file.save", json!({})),
         Action::Export(id) => invoke(app, ctx, id, json!({})),
         Action::Language(arabic) => {
-            invoke(app, ctx, "app.settings.set", json!({"general": {"language": if arabic { "ar" } else { "en" }}}))
+            invoke(app, ctx, "prefs.set", json!({"key": "general.language", "value": if arabic { "ar" } else { "en" }}))
         }
         Action::Assistant => {
             app.assistant.toggle();

@@ -79,6 +79,7 @@ pub fn language_picker(ui: &mut egui::Ui) {
 
 fn apply(arabic: bool) {
     ARABIC.store(arabic, Ordering::Relaxed);
+    minbar_model::set_arabic(arabic);
     egui::epaint::text::bidi::set_prefer_rtl(arabic);
     if let Ok(mut cache) = cache().lock() {
         cache.clear();

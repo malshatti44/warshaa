@@ -99,7 +99,12 @@ impl Suite {
                 match i {
                     0 => {
                         let w = view.words.new;
-                        let note = if ar { "ابدأ من الصفر" } else { "From scratch" };
+                        let note = match (view.words.new.1 == "New", ar) {
+                            (true, true) => "ابدأ من الصفر",
+                            (true, false) => "From scratch",
+                            (false, true) => "من جهازك",
+                            (false, false) => "From your computer",
+                        };
                         if card(ui, ink, r, "new", if ar { w.0 } else { w.1 }, note, ar, Face::Main(Icon::New)).clicked() {
                             action = Some(Action::New(""));
                         }

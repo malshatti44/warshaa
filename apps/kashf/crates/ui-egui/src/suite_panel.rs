@@ -21,6 +21,7 @@ const EXPORTS: &[Export] = &[
 ];
 
 fn view(app: &SheetApp) -> View<'static> {
+    kashf_engine::model::set_arabic(app.ui.language == Language::Ar);
     let doc = app.session.active();
     View {
         lang: match app.ui.language {
