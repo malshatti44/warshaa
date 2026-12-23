@@ -6815,7 +6815,7 @@ mod tests {
             assert_eq!(supported(locale), language, "{locale:?}");
         }
         let mut app = WamdaApp::new(wamda_engine::Session::default());
-        assert_eq!(app.session.prefs.general.language, "system", "the default");
+        assert_eq!(app.session.prefs.general.language, "ar", "the default of the Arabic build");
         assert_eq!(japanese(&app), system_language() == "ja");
         assert_eq!(simplified(&app), system_language() == "zh-hans");
         assert_eq!(traditional(&app), system_language() == "zh-hant");

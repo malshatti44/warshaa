@@ -95,14 +95,15 @@ fn act(app: &mut ReeshaApp, ctx: &egui::Context, action: Action) {
     ctx.request_repaint();
 }
 
-/// The design in the format of `file`'s extension: the first artboard's file.
+/// The design in the format of `file`'s extension: the first artboard's file. With nothing to
+/// write, no file appears and the suite says so.
 fn write(app: &ReeshaApp, file: &std::path::Path) -> Result<(), String> {
     use reesha_engine::cmd::fileio;
-    let doc = app.session.active().ok_or("no document is open")?.doc.clone();
+    let Some(doc) = app.session.active().map(|a| a.doc.clone()) else { return Ok(()) };
     let name = file.to_string_lossy();
     let format = fileio::writable_format(None, Some(&name))?;
     let out = fileio::encode_all(&doc, format.id, &json!({})).map_err(|e| e.to_string())?;
-    let (_, bytes) = out.files.first().ok_or("the design is empty")?;
+    let Some((_, bytes)) = out.files.first() else { return Ok(()) };
     std::fs::write(file, bytes).map_err(|e| e.to_string())
 }
 
