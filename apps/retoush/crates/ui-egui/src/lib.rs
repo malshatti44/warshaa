@@ -17,6 +17,8 @@ macro_rules! tl {
 pub mod actions;
 #[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 pub mod adjust_dialog;
 pub mod adjust_editors;
 pub mod adjust_preview;
@@ -226,6 +228,8 @@ use serde_json::{Value, json};
 pub use control::{ControlRequest, ControlResponse};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
+#[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
 pub use file_dialog::{FileDialogAnswer, FileDialogFn, FileDialogReply, FileDialogRequest};
 pub use file_open::OsEvent;
 pub use state::{Tool, UiState};
@@ -541,6 +545,10 @@ pub struct RetoushApp {
     /// Warsha assistant: the in-app AI chat panel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     pending_screenshots: Vec<(u64, Option<String>, Sender<ControlResponse>)>,
     /// Screenshots not yet requested from the viewport: (token, earliest time in ms, frames seen).
     queued_screenshots: Vec<(u64, f64, u32)>,
@@ -749,6 +757,8 @@ impl RetoushApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("retoush"),
             pending_screenshots: Vec::new(),
             queued_screenshots: Vec::new(),
             input_waiters: Vec::new(),

@@ -11,6 +11,8 @@ pub mod control;
 pub mod credits;
 #[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 pub mod dialogs;
 pub mod fillui;
 /// Arabic interface (تعريب وتطوير: محمد الشطي — malshatti.com).
@@ -37,6 +39,8 @@ use serde_json::{Value, json};
 pub use control::{ControlRequest, ControlResponse};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
+#[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
 
 pub type ReadFn = Box<dyn Fn(&str) -> Result<Vec<u8>, String>>;
 pub type WriteFn = Box<dyn FnMut(&str, &[u8]) -> Result<(), String>>;
@@ -185,6 +189,10 @@ pub struct SlideApp {
     /// Warsha assistant: the in-app AI chat panel, and how to open its control channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant_bridge: Option<Box<dyn FnMut() -> Option<warsha_assistant::Bridge>>>,
     pub dialog: Option<dialogs::Dialog>,
@@ -233,6 +241,8 @@ impl SlideApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("minbar"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             dialog: None,

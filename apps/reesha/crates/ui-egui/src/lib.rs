@@ -23,6 +23,8 @@ pub mod control;
 pub mod credits;
 #[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
+#[cfg(not(target_arch = "wasm32"))]
+mod suite_panel;
 pub mod cursors;
 pub mod dialogs;
 pub mod dock;
@@ -165,6 +167,8 @@ use reesha_engine::{Session, ViewInfo};
 pub use control::{ControlRequest, ControlResponse};
 #[cfg(not(target_arch = "wasm32"))]
 pub use warsha_assistant;
+#[cfg(not(target_arch = "wasm32"))]
+pub use warsha_suite;
 pub use state::{UiState, View};
 pub use sysclip::{ClipboardProbeFactory, SystemClipboard};
 
@@ -353,6 +357,10 @@ pub struct ReeshaApp {
     /// Warsha assistant: the in-app AI chat panel.
     #[cfg(not(target_arch = "wasm32"))]
     pub assistant: warsha_assistant::Assistant,
+    /// Warsha suite: the bar, the start screen and the links to the other apps (off until the
+    /// native window turns it on).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub suite: warsha_suite::Suite,
     /// Opens the assistant's control channel to this window (first use): how to start the MCP
     /// bridge, and the folders its requests may read and write.
     #[cfg(not(target_arch = "wasm32"))]
@@ -491,6 +499,8 @@ impl ReeshaApp {
             control_rx: None,
             #[cfg(not(target_arch = "wasm32"))]
             assistant: crate::assistant_panel::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            suite: warsha_suite::Suite::new("reesha"),
             #[cfg(not(target_arch = "wasm32"))]
             assistant_bridge: None,
             pending_screenshots: vec![],

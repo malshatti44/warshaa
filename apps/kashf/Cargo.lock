@@ -2106,6 +2106,7 @@ dependencies = [
  "sys-locale",
  "toml",
  "warsha-assistant",
+ "warsha-suite",
  "warsha-ui",
  "web-sys",
  "zbus",
@@ -4157,6 +4158,17 @@ name = "warsha-print"
 version = "0.1.0"
 dependencies = [
  "tempfile",
+]
+
+[[package]]
+name = "warsha-suite"
+version = "2.4.0"
+dependencies = [
+ "egui",
+ "log",
+ "png 0.17.16",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
