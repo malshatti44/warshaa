@@ -895,8 +895,14 @@ impl DesignApp {
         if dbg {
             eprintln!("root start {:?}", ui.available_rect_before_wrap());
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut below = ui.max_rect();
         if !presenting {
             chrome::app_bar(self, ui);
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                below = crate::suite_panel::bar(self, ui);
+            }
             if dbg {
                 eprintln!("after app bar {:?}", ui.available_rect_before_wrap());
             }
@@ -1008,6 +1014,10 @@ impl DesignApp {
         dock::flyout(self, &ctx);
         dock::floating(self, &ctx);
         story_editor::show(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        if !presenting {
+            crate::suite_panel::home(self, ui, below);
+        }
         dialogs::show(self, &ctx);
         about::show(self, &ctx);
         menus::palette(self, &ctx);

@@ -61,14 +61,16 @@ fn title_left(left: f32, width: f32, text_w: f32) -> f32 {
     (left + (width - text_w) / 2.0).max(left + MAC_CONTENT_LEFT)
 }
 
-/// Title row (with the integrated macOS title bar) and the Tool Bar.
-pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
+/// The title row, with the integrated macOS title bar (elsewhere the system draws the title).
+pub fn title_row(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     let title_h = if app.integrated_titlebar { MAC_TITLE_BAR } else { 0.0 };
-    let tb_h = if app.ui.show_toolbar { 34.0 } else { 0.0 };
-    egui::Panel::top("cc_title_toolbar").exact_size(title_h + tb_h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
+    if title_h <= 0.0 {
+        return;
+    }
+    egui::Panel::top("cc_title").exact_size(title_h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
         let r = ui.max_rect();
-        if title_h > 0.0 {
+        {
             let title = match app.session.state() {
                 Ok(st) if !app.ui.start_tab => format!("Mukhattat      {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
                 _ => format!("Mukhattat      {}", crate::tl!("Start")),
@@ -89,26 +91,23 @@ pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
             }
         }
+    });
+}
+
+/// The Tool Bar.
+pub fn toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
+    let t = Tokens::get();
+    let tb_h = if app.ui.show_toolbar { 34.0 } else { 0.0 };
+    egui::Panel::top("cc_toolbar").exact_size(tb_h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
+        let r = ui.max_rect();
         if tb_h > 0.0 {
-            let row = Rect::from_min_size(pos2(r.left(), r.top() + title_h), vec2(r.width(), tb_h));
-            let mut x = r.left() + if app.integrated_titlebar { 120.0 } else { 12.0 };
+            let row = Rect::from_min_size(r.min, vec2(r.width(), tb_h));
+            let mut x = r.left() + 12.0;
             let size = 26.0;
             let mut clicked = None;
             let mac = ui.ctx().os().is_mac();
             let widths: Vec<_> = TOOLBAR.iter().map(|group| group.len() as f32 * (size + 6.0) - 6.0).collect();
-            // Warsha assistant: its button at the row's end, the tools before it.
-            #[cfg(not(target_arch = "wasm32"))]
-            let assistant_w = 80.0;
-            #[cfg(target_arch = "wasm32")]
-            let assistant_w = 0.0;
-            #[cfg(not(target_arch = "wasm32"))]
-            {
-                let br = Rect::from_min_max(pos2(row.right() - 12.0 - assistant_w, row.top()), pos2(row.right() - 12.0, row.bottom()));
-                ui.scope_builder(egui::UiBuilder::new().max_rect(br).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
-                    crate::assistant_panel::button(app, ui);
-                });
-            }
-            let available = (row.right() - 12.0 - assistant_w - x).max(0.0);
+            let available = (row.right() - 12.0 - x).max(0.0);
             let Some(fit) = warsha_ui::layout::fit_toolbar(&widths, available, 24.0, 30.0) else {
                 // Very small windows still expose the complete command row by scrolling.
                 ui.scope_builder(egui::UiBuilder::new().max_rect(row.shrink2(vec2(4.0, 0.0))), |ui| {

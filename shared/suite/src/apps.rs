@@ -103,7 +103,6 @@ pub fn handoff(from: &str, to: &str) -> Option<&'static str> {
         ("watheeq", "retoush") => "png",
         ("watheeq", "satr") => "docx",
         ("watheeq", "minbar") => "pptx",
-        ("watheeq", "kashf") => "xlsx",
         _ => return None,
     })
 }

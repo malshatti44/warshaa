@@ -375,7 +375,7 @@ impl SlideApp {
             "app.insertPictureDialog" => self.pick_and_insert("picture", "insert.picture"),
             "app.insertAudioDialog" => self.pick_and_insert("audio", "insert.audio"),
             "app.insertVideoDialog" => self.pick_and_insert("video", "insert.video"),
-            "app.saveAsDialog" => self.save_as_dialog("minbar"),
+            "app.saveAsDialog" => self.save_as_dialog("pptx"),
             "app.exportDialog" => self.dialog = Some(dialogs::Dialog::new("export")),
             "app.dialog" => {
                 let d = p.get("id").and_then(Value::as_str).ok_or("missing `id`")?;
@@ -481,7 +481,8 @@ impl SlideApp {
                 Err(e) => self.set_status(e.to_string()),
             }
         } else {
-            self.save_as_dialog("minbar");
+            // PowerPoint's own format, so the file opens anywhere; Save As still offers ours.
+            self.save_as_dialog("pptx");
         }
     }
 
@@ -499,7 +500,7 @@ impl SlideApp {
                 UiRequest::Message { text } => self.set_status(text),
                 UiRequest::PickFile { purpose } => {
                     if purpose == "saveAs" {
-                        self.save_as_dialog("minbar");
+                        self.save_as_dialog("pptx");
                     }
                 }
                 UiRequest::Media { action, shape, ms } => {
@@ -726,6 +727,8 @@ impl SlideApp {
         }
         self.keyboard(&ctx);
         ribbon::title_bar(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
         if self.session.active().is_some() && !self.home_open() {
             ribbon::show(self, ui);
             status::status_bar(self, ui);
@@ -758,6 +761,8 @@ impl SlideApp {
                 }
             }
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         dialogs::show(self, &ctx);
         menus::palette(self, &ctx);
         for url in std::mem::take(&mut self.pending_urls) {

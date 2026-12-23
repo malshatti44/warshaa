@@ -45,7 +45,7 @@ pub use warsha_suite;
 #[cfg(not(target_arch = "wasm32"))]
 mod assistant_panel;
 #[cfg(not(target_arch = "wasm32"))]
-mod suite_panel;
+pub mod suite_panel;
 
 /// Which main window is in front (Window › Mix / Edit).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -916,11 +916,15 @@ impl SoundApp {
             menus::menu_bar(self, ui);
         }
         #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
         crate::assistant_panel::show(self, ui);
         match self.ui.window {
             MainWindow::Edit => edit_window::show(self, ui),
             MainWindow::Mix => mix_window::show(self, ui),
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         panels::floating(self, &ctx);
         windows::show(self, &ctx);
         video_window::show(self, &ctx);

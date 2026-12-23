@@ -31,12 +31,3 @@ pub fn show(app: &mut SoundApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn button(app: &mut SoundApp, ui: &mut egui::Ui) {
-    let t = crate::theme::Tokens::current();
-    let b = egui::Button::new(egui::RichText::new("Assistant").color(t.text)).frame(false).selected(app.assistant.open);
-    if ui.add(b).on_hover_text("Warsha Assistant: ask, and it does it in the app").clicked() {
-        app.assistant.toggle();
-    }
-}

@@ -33,14 +33,3 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn button(app: &mut DesignApp, ui: &mut egui::Ui) {
-    let t = crate::theme::Tokens::get(ui.ctx());
-    let label = crate::i18n::tr(&app.ui.language, "Assistant").to_string();
-    let tip = crate::i18n::tr(&app.ui.language, "Warsha Assistant: ask, and it does it in the app").to_string();
-    let b = egui::Button::new(egui::RichText::new(label).font(crate::theme::semibold(11.5)).color(t.text)).frame(false).selected(app.assistant.open);
-    if ui.add(b).on_hover_text(tip).clicked() {
-        app.assistant.toggle();
-    }
-}

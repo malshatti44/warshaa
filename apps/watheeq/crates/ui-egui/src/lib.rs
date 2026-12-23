@@ -2404,6 +2404,8 @@ impl eframe::App for WatheeqApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // Before egui reads this frame's wheel input.
         self.scroll_speed.apply(ctx, raw);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.suite.filter_input(ctx, raw);
         if raw.hovered_files.is_empty() && raw.dropped_files.is_empty() {
             return;
         }
@@ -2603,6 +2605,8 @@ impl eframe::App for WatheeqApp {
             return;
         }
         chrome::tab_strip(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
         chrome::mode_bar(self, ui);
         if self.active.is_some() {
             chrome::right_rail(self, ui);
@@ -2633,6 +2637,8 @@ impl eframe::App for WatheeqApp {
             }
         });
         self.process_pending_edits();
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         palette::show(self, &ctx);
         dialogs::show(self, &ctx);
         self.show_progress(&ctx);

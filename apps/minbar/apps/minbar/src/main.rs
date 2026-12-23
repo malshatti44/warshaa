@@ -27,7 +27,8 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.0.logic(ctx);
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.0.suite.filter_input(ctx, raw);
         self.0.raw_input_hook(raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -211,10 +212,15 @@ fn main() -> eframe::Result {
                 }
             }
             app.integrated_titlebar = cfg!(target_os = "macos");
+            let home = files.is_empty() && !sample && !show && control_port.is_none();
             // One request channel for the `--control` server and the Warsha assistant's.
             let (control_tx, control_rx) = control_server::channel_pair();
             app = app.with_control(control_rx);
             app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+            // The suite bar, and the start screen when nothing was asked to open.
+            app.suite.enable(&cc.egui_ctx, home);
+            let recent = app.ui.recent.clone();
+            app.suite.seed_recents(&recent);
             if let Some(port) = control_port {
                 control_server::start_with(port, control_tx, cc.egui_ctx.clone());
             }

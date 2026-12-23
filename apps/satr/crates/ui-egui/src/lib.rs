@@ -1542,6 +1542,8 @@ impl WordApp {
             backstage::show(self, ui);
         } else {
             chrome::title_bar(self, ui);
+            #[cfg(not(target_arch = "wasm32"))]
+            let below = crate::suite_panel::bar(self, ui);
             ribbon::show(self, ui);
             chrome::status_bar(self, ui);
             panes::show(self, ui);
@@ -1550,6 +1552,8 @@ impl WordApp {
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {
                 canvas::show(self, ui);
             });
+            #[cfg(not(target_arch = "wasm32"))]
+            crate::suite_panel::home(self, ui, below);
         }
         content_controls::popup(self, &ctx);
         dialogs::show(self, &ctx);

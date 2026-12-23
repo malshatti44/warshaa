@@ -2658,6 +2658,7 @@ dependencies = [
  "serde_json",
  "toml",
  "warsha-assistant",
+ "warsha-suite",
 ]
 
 [[package]]
@@ -4983,6 +4984,17 @@ dependencies = [
  "sha2",
  "ureq",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "warsha-suite"
+version = "2.4.0"
+dependencies = [
+ "egui",
+ "log",
+ "png 0.17.16",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

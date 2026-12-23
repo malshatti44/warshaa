@@ -34,6 +34,8 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
     icons::paint(&p, home.shrink(5.0), Icon::Home, if hresp.hovered() { t.text } else { t.text_dim });
     if hresp.clicked() {
         app.ui.mode = Mode::Import;
+        #[cfg(not(target_arch = "wasm32"))]
+        app.suite.open_home();
     }
     x = home.max.x + 16.0;
     // Mode tabs (14 pt; active = primary text with a 2 pt underline under the label)
@@ -89,10 +91,6 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
     }
     if btn(ui, Icon::Search, "search", tl!("Search"), app).clicked() {
         app.show_panel(crate::dock::PanelKind::Effects);
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    if btn(ui, Icon::Sparkle, "assistant", tl!("Warsha Assistant: ask, and it does it in the app"), app).clicked() {
-        app.assistant.toggle();
     }
     if btn(ui, Icon::Bell, "notifications", tl!("Progress"), app).clicked() {
         app.ui.mode = Mode::Export;

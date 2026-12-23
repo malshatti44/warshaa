@@ -70,7 +70,8 @@ impl eframe::App for App {
             }
         }
     }
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.0.suite.filter_input(ctx, raw);
         self.0.raw_input_hook(raw);
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -313,6 +314,9 @@ fn main() -> eframe::Result {
             let mut app = WordApp::new(session, services(file_dialog, &cc.egui_ctx));
             load_prefs(&mut app);
             load_user_dictionary(&mut app);
+            // Nothing to open (no files, no sample, no control channel driving the editor): start
+            // on the start screen, as Word does (#766). Files macOS hands over later close it.
+            let home = files.is_empty() && !sample && control_port.is_none();
             // A region chosen in File › Options replaces the system's for the first blank
             // document too (#838).
             if !sample && app.session.prefs.region.is_some() {
@@ -326,17 +330,15 @@ fn main() -> eframe::Result {
             let (control_tx, control_rx) = control_server::channel_pair();
             app = app.with_control(control_rx);
             app.assistant_bridge = Some(control_server::assistant_bridge(control_tx.clone(), cc.egui_ctx.clone()));
+            // The suite bar, and the start screen when nothing was asked to open.
+            app.suite.enable(&cc.egui_ctx, home);
+            let recent = app.ui.recent.clone();
+            app.suite.seed_recents(&recent);
             let mut key_file = None;
             if let Some(port) = control_port
                 && let Some(file) = control_server::start_with(port, control_tx, cc.egui_ctx.clone(), satr_control_key::settings_dir().as_deref())
             {
                 key_file = file;
-            }
-            // Nothing to open (no files, no sample, no control channel driving the editor): start
-            // on File › Home, as Word does (#766), unless the Start screen option is off. Files
-            // macOS hands over later open on top of it and close it (`apple_events`).
-            if files.is_empty() && !sample && control_port.is_none() {
-                app.start_screen();
             }
             for f in files {
                 if let Err(e) = app.run("file.open", serde_json::json!({"path": f})) {

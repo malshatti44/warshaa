@@ -243,6 +243,10 @@ impl Suite {
     /// recent files, and closing the start screen when a document opens by any other way.
     fn tick(&mut self, view: &View<'_>) -> Option<Action> {
         let now = (view.title.clone(), view.path.clone());
+        // With nothing open there is only the start screen to show.
+        if view.title.is_none() {
+            self.home = true;
+        }
         if self.home {
             match &self.under {
                 None => self.under = Some(now),

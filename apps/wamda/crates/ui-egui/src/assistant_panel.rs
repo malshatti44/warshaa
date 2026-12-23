@@ -45,15 +45,3 @@ pub fn show_in(app: &mut WamdaApp, ui: &mut egui::Ui, body: egui::Rect) -> egui:
     show(app, &mut child);
     child.available_rect_before_wrap()
 }
-
-/// The title-bar button that opens and closes the panel.
-pub fn header_button(app: &mut WamdaApp, ui: &mut egui::Ui, rx: f32, cy: f32) -> f32 {
-    let t = app.tokens;
-    let r = egui::Rect::from_min_max(egui::pos2(rx - 26.0, cy - 13.0), egui::pos2(rx, cy + 13.0));
-    let tip = crate::i18n::tr("Warsha Assistant: ask, and it does it in the app");
-    if crate::widgets::icon_button(ui, r, crate::icons::Icon::Sparkle, app.assistant.open, &t, egui::Id::new("hdr-assistant")).on_hover_text(tip).clicked() {
-        app.assistant.toggle();
-    }
-    app.auto.add("header.assistant", r, tip);
-    r.min.x - 6.0
-}

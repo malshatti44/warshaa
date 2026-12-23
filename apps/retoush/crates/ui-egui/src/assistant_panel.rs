@@ -39,12 +39,3 @@ pub fn show(app: &mut RetoushApp, ui: &mut egui::Ui) {
         }
     }
 }
-
-/// The title bar button that opens and closes the panel.
-pub fn button(app: &mut RetoushApp, ui: &mut egui::Ui, tint: egui::Color32) {
-    let label = egui::RichText::new(tl!("Assistant")).color(tint).size(12.0);
-    let b = egui::Button::image_and_text(crate::icons::image("wand-sparkles", 14.0, tint), label).frame(false).selected(app.assistant.open);
-    if ui.add(b).on_hover_text(tl!("Warsha Assistant: ask, and it does it in the app")).clicked() {
-        app.assistant.toggle();
-    }
-}

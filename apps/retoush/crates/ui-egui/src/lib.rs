@@ -1656,6 +1656,8 @@ impl eframe::App for RetoushApp {
             wheel_nav::fold_legacy_pinch(ctx, raw_input);
         }
         raw_input.events.extend(self.take_synthetic_step());
+        #[cfg(not(target_arch = "wasm32"))]
+        self.suite.filter_input(ctx, raw_input);
         if self.custom_titlebar {
             titlebar::release_after_os_resize(ctx, raw_input);
         }
@@ -1708,6 +1710,8 @@ impl eframe::App for RetoushApp {
         if chrome && self.ui.panels.menu_bar {
             panels::title_bar(self, ui);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = chrome.then(|| crate::suite_panel::bar(self, ui));
         if chrome && self.ui.panels.options_bar {
             panels::options_bar(self, ui);
         }
@@ -1729,6 +1733,10 @@ impl eframe::App for RetoushApp {
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(backdrop)).show(ui, |ui| {
             canvas::document_area(self, ui);
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(rect) = below {
+            crate::suite_panel::home(self, ui, rect);
+        }
         panels::properties_window(self, &ctx);
         brush_panel::window(self, &ctx);
         preset_panels::windows(self, &ctx);

@@ -1696,6 +1696,10 @@ impl WamdaApp {
         header::show(self, ui, header);
         let body = egui::Rect::from_min_max(egui::pos2(full.min.x + 4.0, header.max.y + 2.0), egui::pos2(full.max.x - 4.0, full.max.y - 4.0));
         #[cfg(not(target_arch = "wasm32"))]
+        let body = crate::suite_panel::bar_in(self, ui, body);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = body;
+        #[cfg(not(target_arch = "wasm32"))]
         let body = crate::assistant_panel::show_in(self, ui, body);
         self.dock_area(ui, body);
         #[cfg(not(target_arch = "wasm32"))]
@@ -1705,6 +1709,8 @@ impl WamdaApp {
         }
         panels::precomp::mini_flowchart(self, &ctx);
         panels::home::capture_thumbnail(self);
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         panels::dialogs::show(self, &ctx);
         panels::scriptui_view::sync_panels(self);
         panels::scriptui_view::show_windows(self, &ctx);
@@ -1861,6 +1867,8 @@ impl eframe::App for WamdaApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         let injected = !self.synthetic.is_empty();
         self.feed_synthetic(raw_input);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.suite.filter_input(ctx, raw_input);
         if pointer_wrap::prepare_input(ctx, raw_input, injected) {
             self.session.history.merge_key = None;
         }

@@ -507,7 +507,10 @@ impl CadApp {
         let t0 = now_ms();
         control::begin_frame(ui.ctx());
         let t = theme::Tokens::get();
-        chrome::title_and_toolbar(self, ui);
+        chrome::title_row(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = crate::suite_panel::bar(self, ui);
+        chrome::toolbar(self, ui);
         if self.ui.in_window_menu {
             menus::menu_bar(self, ui);
         }
@@ -527,6 +530,8 @@ impl CadApp {
                 chrome::start_page(self, ui);
             }
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         dialogs::show(self, ui.ctx());
         palettes::patterns::prompt_picker(self, ui.ctx());
         closing::prompt(self, ui.ctx());

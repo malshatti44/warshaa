@@ -1257,8 +1257,14 @@ impl ReeshaApp {
         font_menu::end_stale_preview(self, &ctx);
         floating::track(self, &ctx);
         let t = theme::Tokens::get(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut below = None;
         if self.ui.screen_mode < 2 {
             chrome::app_bar(self, ui);
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                below = Some(crate::suite_panel::bar(self, ui));
+            }
             if self.ui.control_bar {
                 chrome::control_bar(self, ui);
             }
@@ -1286,6 +1292,10 @@ impl ReeshaApp {
         dock::floating_panel(self, &ctx);
         floating::show(self, &ctx);
         panels::library_panel::show_window(self, &ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(rect) = below {
+            crate::suite_panel::home(self, ui, rect);
+        }
         dialogs::show(self, &ctx);
         palette::show(self, &ctx);
         if self.custom_titlebar {

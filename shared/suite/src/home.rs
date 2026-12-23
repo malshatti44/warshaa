@@ -27,7 +27,7 @@ impl Suite {
         let ink = Ink::of(ui, self.app.color);
         // An area of its own: everything under it stops reacting to the pointer.
         egui::Area::new(egui::Id::new("warsha-suite-home"))
-            .order(egui::Order::Middle)
+            .order(egui::Order::Background)
             .movable(false)
             .constrain(false)
             .fade_in(false)

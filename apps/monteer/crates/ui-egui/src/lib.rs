@@ -1780,6 +1780,10 @@ impl MonteerApp {
         let status_h = if self.ui.show_status_bar { 20.0 } else { 0.0 };
         let body = egui::Rect::from_min_max(egui::pos2(full.min.x + 1.0, header.max.y + 1.0), egui::pos2(full.max.x - 1.0, full.max.y - status_h - 2.0));
         #[cfg(not(target_arch = "wasm32"))]
+        let body = crate::suite_panel::bar_in(self, ui, body);
+        #[cfg(not(target_arch = "wasm32"))]
+        let below = body;
+        #[cfg(not(target_arch = "wasm32"))]
         let body = crate::assistant_panel::show_in(self, ui, body);
         match self.ui.mode {
             state::Mode::Edit => self.dock_area(ui, body),
@@ -1788,6 +1792,8 @@ impl MonteerApp {
         }
         // the Timeline has had its chance to place a file drop this frame; anything left stays a bin import
         self.pending_timeline_drop = None;
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::suite_panel::home(self, ui, below);
         panels::dialogs::show(self, &ctx);
         if !self.ui.show_status_bar {
             // no bar to draw the job in, but a finished preview render still plays
@@ -1963,8 +1969,11 @@ impl MonteerApp {
 }
 
 impl eframe::App for MonteerApp {
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    #[cfg_attr(target_arch = "wasm32", allow(unused_variables))]
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         self.native_window_focused = Some(raw_input.focused);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.suite.filter_input(ctx, raw_input);
         if self.control_input_only {
             // Preserve screenshot responses and all viewport lifecycle/geometry metadata.
             raw_input.events.retain(|event| matches!(event, egui::Event::Screenshot { .. }));
