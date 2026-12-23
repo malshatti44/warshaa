@@ -641,7 +641,7 @@ fn info(app: &mut TayfApp, ui: &mut egui::Ui, id: PhotoId) {
         // GPS: typed as "lat, lon" (or degrees / minutes / seconds); empty clears it
         let gps = m.gps.map(|(la, lo)| format!("{la:.6}, {lo:.6}")).unwrap_or_default();
         let gid = egui::Id::new("info-gps");
-        ui.label(egui::RichText::new("GPS").size(11.5).color(t.text_dim));
+        ui.label(egui::RichText::new(crate::i18n::tr("GPS")).size(11.5).color(t.text_dim));
         let mut text: String = ui.data(|d| d.get_temp(gid)).unwrap_or_else(|| gps.clone());
         let r = ui.add(egui::TextEdit::singleline(&mut text).hint_text(crate::i18n::tr("latitude, longitude")).desired_width(f32::INFINITY));
         register(ui.ctx(), "field:gps", r.rect);

@@ -318,7 +318,7 @@ fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
         }
         for (i, (name, title)) in kashf_engine::sample::SAMPLES.iter().enumerate() {
             if tile(ui, title, Some(i)).clicked() {
-                app.run_or_alert("file.new", json!({"sample": name}));
+                app.run_or_alert("file.new", json!({"sample": crate::i18n::sample(name)}));
                 out.close = true;
             }
         }

@@ -88,7 +88,7 @@ fn set_temp<T: Clone + Send + Sync + 'static>(ctx: &egui::Context, id: &str, v: 
 
 fn no_drawing(ctx: &egui::Context, title: &str, open: &mut bool) {
     egui::Window::new(title).open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        ui.label("Open a drawing first.");
+        ui.label(crate::tl!("Open a drawing first."));
     });
 }
 
@@ -115,10 +115,10 @@ fn linetype(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     let mut action = None;
     egui::Window::new("Linetype Manager").open(open).default_size(vec2(520.0, 360.0)).resizable(true).show(ctx, |ui| {
         ui.horizontal(|ui| {
-            egui::ComboBox::from_id_salt("ltmgr_load").selected_text("Load...").width(110.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("ltmgr_load").selected_text(crate::tl!("Load...")).width(110.0).show_ui(ui, |ui| {
                 if library.is_empty() {
-                    ui.label("Every library linetype is loaded.");
-                } else if ui.selectable_label(false, "All").clicked() {
+                    ui.label(crate::tl!("Every library linetype is loaded."));
+                } else if ui.selectable_label(false, crate::tl!("All")).clicked() {
                     action = Some(("linetype", json!({ "load": "*" })));
                 }
                 for n in &library {
@@ -129,7 +129,7 @@ fn linetype(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 // The user's own .lin file (where the host has a file picker).
                 if let Some(pick) = app.services.pick_open.as_ref() {
                     ui.separator();
-                    if ui.selectable_label(false, "From File...").clicked()
+                    if ui.selectable_label(false, crate::tl!("From File...")).clicked()
                         && let Some(path) = pick()
                     {
                         action = Some(("linetype", json!({ "load": "*", "file": path })));
@@ -137,7 +137,7 @@ fn linetype(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 }
             });
             let is_current = sel.eq_ignore_ascii_case(&current);
-            if ui.add_enabled(!is_current, egui::Button::new("Current")).on_hover_text("Draw new objects with the selected linetype").clicked() {
+            if ui.add_enabled(!is_current, egui::Button::new(crate::tl!("Current"))).on_hover_text(crate::tl!("Draw new objects with the selected linetype")).clicked() {
                 action = Some(("linetype", json!({ "current": sel })));
             }
         });
@@ -172,7 +172,7 @@ fn linetype(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         });
         ui.separator();
         ui.horizontal(|ui| {
-            ui.label("Global scale factor");
+            ui.label(crate::tl!("Global scale factor"));
             if let Some(v) = num_field(ui, "ltmgr_scale", ltscale).filter(|v| *v > 0.0) {
                 action = Some(("ltscale", json!({ "scale": v })));
             }
@@ -275,7 +275,7 @@ fn point_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action
         });
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label("Point Size");
+            ui.label(crate::tl!("Point Size"));
             if let Some(v) = num_field(ui, "ptype_size", size).filter(|v| *v > 0.0) {
                 action = set(mode, v, rel);
             }
@@ -399,7 +399,7 @@ fn style_manager(ctx: &egui::Context, open: &mut bool, title: &str, cmd: &'stati
         ui.separator();
         ui.columns(2, |cols| {
             let [left, right] = cols else { return };
-            left.label(RichText::new("Styles").strong());
+            left.label(RichText::new(crate::tl!("Styles")).strong());
             egui::ScrollArea::vertical().id_salt((cmd, "list")).max_height(160.0).auto_shrink([false, true]).show(left, |ui| {
                 for s in styles {
                     let mut label = RichText::new(&s.name);
@@ -411,14 +411,14 @@ fn style_manager(ctx: &egui::Context, open: &mut bool, title: &str, cmd: &'stati
                     }
                 }
             });
-            if left.add_enabled(!sel.eq_ignore_ascii_case(current), egui::Button::new("Set Current")).clicked() {
+            if left.add_enabled(!sel.eq_ignore_ascii_case(current), egui::Button::new(crate::tl!("Set Current"))).clicked() {
                 action = Some((cmd, json!({ "name": sel })));
             }
             left.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut new_name).hint_text("New style name").desired_width(120.0));
+                ui.add(egui::TextEdit::singleline(&mut new_name).hint_text(crate::tl!("New style name")).desired_width(120.0));
                 let name = new_name.trim().to_string();
                 let ok = !name.is_empty() && !styles.iter().any(|s| s.name.eq_ignore_ascii_case(&name));
-                if ui.add_enabled(ok, egui::Button::new("New")).clicked() {
+                if ui.add_enabled(ok, egui::Button::new(crate::tl!("New"))).clicked() {
                     action = Some((cmd, json!({ "name": name, "current": false })));
                     sel = name;
                     new_name.clear();
@@ -487,12 +487,12 @@ fn page_setup(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
     let choices = PageChoices::new(ctx, d);
     egui::Window::new("Page Setup Manager").open(open).default_size(vec2(560.0, 300.0)).resizable(true).show(ctx, |ui| {
         if layouts.is_empty() {
-            ui.label("This drawing has no layouts.");
+            ui.label(crate::tl!("This drawing has no layouts."));
             return;
         }
         ui.columns(2, |cols| {
             let [left, right] = cols else { return };
-            left.label(RichText::new("Layouts").strong());
+            left.label(RichText::new(crate::tl!("Layouts")).strong());
             egui::ScrollArea::vertical().id_salt("pagesetup_list").max_height(200.0).auto_shrink([false, true]).show(left, |ui| {
                 for (_, name, _) in &layouts {
                     if ui.selectable_label(*name == sel, name).clicked() {
@@ -594,9 +594,9 @@ fn page_rows(
     choices: &PageChoices,
 ) -> Option<(&'static str, Value)> {
     let mut change = None;
-    ui.label("Printer/plotter");
+    ui.label(crate::tl!("Printer/plotter"));
     egui::ComboBox::from_id_salt(salt.with("device")).selected_text(device_label(page)).width(190.0).show_ui(ui, |ui| {
-        if ui.selectable_label(device_label(page) == "None", "None").on_hover_text("PDF on the paper chosen below").clicked()
+        if ui.selectable_label(device_label(page) == "None", "None").on_hover_text(crate::tl!("PDF on the paper chosen below")).clicked()
             && device_label(page) != "None"
         {
             change = Some(("device", json!("None")));
@@ -613,7 +613,7 @@ fn page_rows(
     ui.end_row();
     // The device's papers, else the standard sizes.
     let device = choices.devices.iter().find(|dv| dv.name.eq_ignore_ascii_case(&page.device));
-    ui.label("Paper size");
+    ui.label(crate::tl!("Paper size"));
     egui::ComboBox::from_id_salt(salt.with("paper")).selected_text(page.paper.as_str()).width(190.0).show_ui(ui, |ui| match device {
         Some(dev) => {
             for p in &dev.papers {
@@ -631,7 +631,7 @@ fn page_rows(
         }
     });
     ui.end_row();
-    ui.label("Orientation");
+    ui.label(crate::tl!("Orientation"));
     ui.horizontal(|ui| {
         if ui.radio(!page.landscape, "Portrait").clicked() && page.landscape {
             change = Some(("landscape", json!(false)));
@@ -641,7 +641,7 @@ fn page_rows(
         }
     });
     ui.end_row();
-    ui.label("Plot area");
+    ui.label(crate::tl!("Plot area"));
     ui.add_enabled_ui(rows.areas.len() > 1, |ui| {
         egui::ComboBox::from_id_salt(salt.with("area")).selected_text(area_label(&page.plot_area)).show_ui(ui, |ui| {
             for a in rows.areas {
@@ -654,36 +654,36 @@ fn page_rows(
     ui.end_row();
     ui.label("");
     let mut fit = page.scale_to_fit;
-    if ui.checkbox(&mut fit, "Fit to paper").changed() {
+    if ui.checkbox(&mut fit, crate::tl!("Fit to paper")).changed() {
         change = Some(("scaleToFit", json!(fit)));
     }
     ui.end_row();
     if rows.scale {
-        ui.label("Scale");
+        ui.label(crate::tl!("Scale"));
         ui.add_enabled_ui(!page.scale_to_fit, |ui| {
             if let Some(v) = expr_field(ui, salt.with("scale"), &fmt_num(page.scale)).and_then(|t| parse_ratio(&t)) {
                 change = Some(("scale", json!(v)));
             }
         })
         .response
-        .on_hover_text("Paper units per drawing unit, or a ratio such as 1:50");
+        .on_hover_text(crate::tl!("Paper units per drawing unit, or a ratio such as 1:50"));
         ui.end_row();
     }
     if rows.center {
         ui.label("");
         let mut center = page.center;
-        if ui.checkbox(&mut center, "Center the plot").changed() {
+        if ui.checkbox(&mut center, crate::tl!("Center the plot")).changed() {
             change = Some(("center", json!(center)));
         }
         ui.end_row();
     }
     ui.label("");
     let mut lw = page.lineweights;
-    if ui.checkbox(&mut lw, "Plot object lineweights").changed() {
+    if ui.checkbox(&mut lw, crate::tl!("Plot object lineweights")).changed() {
         change = Some(("lineweights", json!(lw)));
     }
     ui.end_row();
-    ui.label("Plot style table");
+    ui.label(crate::tl!("Plot style table"));
     egui::ComboBox::from_id_salt(salt.with("styles")).selected_text(style_label(page)).width(190.0).show_ui(ui, |ui| {
         if ui.selectable_label(style_label(page) == "None", "None").clicked() && style_label(page) != "None" {
             change = Some(("plotStyleTable", json!("None")));
@@ -882,7 +882,7 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     let (mut cancel, mut action, mut pick, mut preview) = (false, None, false, false);
     egui::Window::new("Plot").open(open).collapsible(false).resizable(false).show(ctx, |ui| {
         egui::Grid::new("plot_target").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-            ui.label("Layout");
+            ui.label(crate::tl!("Layout"));
             egui::ComboBox::from_id_salt("plot_layout").selected_text(st.target.as_str()).width(190.0).show_ui(ui, |ui| {
                 for n in &targets {
                     if ui.selectable_label(*n == st.target, n).clicked() && *n != st.target {
@@ -921,7 +921,7 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                         ui.end_row();
                     }
                     ui.label("");
-                    pick = ui.button("Window <").on_hover_text("Pick the window's corners in the drawing").clicked();
+                    pick = ui.button(crate::tl!("Window <")).on_hover_text(crate::tl!("Pick the window's corners in the drawing")).clicked();
                     ui.end_row();
                 }
             });
@@ -929,17 +929,17 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         });
         ui.separator();
         ui.horizontal(|ui| {
-            if !model && ui.button("Apply to Layout").on_hover_text("Save these settings in the layout's page setup").clicked() {
+            if !model && ui.button(crate::tl!("Apply to Layout")).on_hover_text(crate::tl!("Save these settings in the layout's page setup")).clicked() {
                 let page = &st.page;
                 action = Some((
                     "pagesetup",
                     json!({ "layout": st.target, "paper": page.paper, "landscape": page.landscape, "scaleToFit": page.scale_to_fit, "lineweights": page.lineweights }),
                 ));
             }
-            preview = ui.button("Preview").on_hover_text("The sheet as these settings plot it").clicked();
+            preview = ui.button(crate::tl!("Preview")).on_hover_text(crate::tl!("The sheet as these settings plot it")).clicked();
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                cancel = ui.button("Cancel").clicked();
-                ok |= ui.button("OK").clicked();
+                cancel = ui.button(crate::tl!("Cancel")).clicked();
+                ok |= ui.button(crate::tl!("OK")).clicked();
             });
         });
     });
@@ -1025,30 +1025,30 @@ fn constraint_settings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -
     let mut action = None;
     let set = |k: &str, v: Value| Some(("constraintsettings", json!({ k: v })));
     egui::Window::new("Constraint Settings").open(open).collapsible(false).resizable(false).show(ctx, |ui| {
-        ui.heading("Geometric");
+        ui.heading(crate::tl!("Geometric"));
         let mut infer = s.infer;
-        if ui.checkbox(&mut infer, "Infer geometric constraints").changed() {
+        if ui.checkbox(&mut infer, crate::tl!("Infer geometric constraints")).changed() {
             action = set("infer", json!(infer));
         }
         let mut bars = s.bars_visible;
-        if ui.checkbox(&mut bars, "Show constraint bars").changed() {
+        if ui.checkbox(&mut bars, crate::tl!("Show constraint bars")).changed() {
             action = set("barsVisible", json!(bars));
         }
         ui.horizontal(|ui| {
-            ui.label("Constraint bar transparency (%)");
+            ui.label(crate::tl!("Constraint bar transparency (%)"));
             if let Some(v) = num_field(ui, "csettings_transp", f64::from(s.bar_transparency)) {
                 action = set("barTransparency", json!(v));
             }
         });
         ui.separator();
-        ui.heading("Dimensional");
+        ui.heading(crate::tl!("Dimensional"));
         let mut dims = s.dims_visible;
-        if ui.checkbox(&mut dims, "Show dynamic constraints").changed() {
+        if ui.checkbox(&mut dims, crate::tl!("Show dynamic constraints")).changed() {
             action = set("dimsVisible", json!(dims));
         }
         ui.separator();
-        ui.heading("AutoConstrain");
-        ui.label(RichText::new("Constraint types AUTOCONSTRAIN applies").color(t.text_dim));
+        ui.heading(crate::tl!("AutoConstrain"));
+        ui.label(RichText::new(crate::tl!("Constraint types AUTOCONSTRAIN applies")).color(t.text_dim));
         egui::Grid::new("csettings_types").num_columns(3).show(ui, |ui| {
             for (i, ty) in types.iter().enumerate() {
                 let mut on = s.auto_types.iter().any(|a| a.eq_ignore_ascii_case(ty));
@@ -1063,12 +1063,12 @@ fn constraint_settings(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -
             }
         });
         egui::Grid::new("csettings_tol").num_columns(2).show(ui, |ui| {
-            ui.label("Distance tolerance");
+            ui.label(crate::tl!("Distance tolerance"));
             if let Some(v) = num_field(ui, "csettings_dist", s.distance_tolerance) {
                 action = set("distanceTolerance", json!(v));
             }
             ui.end_row();
-            ui.label("Angle tolerance (degrees)");
+            ui.label(crate::tl!("Angle tolerance (degrees)"));
             if let Some(v) = num_field(ui, "csettings_angle", s.angle_tolerance) {
                 action = set("angleTolerance", json!(v));
             }

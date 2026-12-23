@@ -838,6 +838,7 @@ pub(crate) fn paint_quadrant(
     cf: &mut CfCache,
     t: &Tokens,
 ) {
+    let _verbatim = crate::i18n::verbatim();
     let z = geo.z;
     let (r0, r1) = rows;
     let (c0, c1) = cols;
@@ -2437,6 +2438,7 @@ fn keyboard(app: &mut SheetApp, ctx: &egui::Context, resp: &egui::Response, geo:
 }
 
 fn in_cell_editor(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, sh: &Sheet, wb: &Workbook) {
+    let _verbatim = crate::i18n::verbatim();
     let Some(ed) = app.editor.as_ref() else { return };
     if ed.sheet != wb.active_sheet {
         return;

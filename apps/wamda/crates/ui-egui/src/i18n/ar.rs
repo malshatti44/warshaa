@@ -911,6 +911,8 @@ pub(super) const UI: &[(&str, &str)] = &[
     ("Recent", "الأخيرة"),
     ("Recording", "التسجيل"),
     ("Remove", "إزالة"),
+    ("Push", "دفع"),
+    ("Move all attributes into the new composition", "نقل كل السمات إلى التركيبة الجديدة"),
     ("Rename", "إعادة تسمية"),
     ("Render: {} ms  •  UI {} fps{}", "التصيير: {} م.ث  •  الواجهة {} إطار/ث{}"),
     ("Renderer:", "المُصيّر:"),

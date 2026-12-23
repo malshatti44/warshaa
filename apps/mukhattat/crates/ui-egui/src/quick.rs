@@ -107,7 +107,7 @@ pub fn qselect_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                     })
                     .unwrap_or_default();
                 egui::ComboBox::from_id_salt("qs_type").width(220.0).selected_text(crate::i18n::t(&st.ty)).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut st.ty, "Multiple".to_string(), crate::tl!("Multiple"));
+                    ui.selectable_value(&mut st.ty, crate::tl!("Multiple").to_string(), crate::tl!("Multiple"));
                     for (n, c) in &types {
                         ui.selectable_value(&mut st.ty, n.clone(), format!("{} ({c})", crate::i18n::t(n)));
                     }

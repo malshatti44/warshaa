@@ -233,7 +233,7 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
             ui.label(egui::RichText::new(mode).color(t.text_dim).size(11.5));
             if editing.is_some() {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let b = ui.small_button("New");
+                    let b = ui.small_button(tl!("New"));
                     auto.add("tts.new", visible(ui, b.rect), "New narration");
                     if b.clicked() {
                         actions.push(Action::New);
@@ -277,7 +277,7 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
                     Some((frac, status)) => {
                         ui.label(egui::RichText::new(status).color(t.text).size(11.5));
                         ui.add(egui::ProgressBar::new(*frac).show_percentage());
-                        let b = ui.small_button("Cancel");
+                        let b = ui.small_button(tl!("Cancel"));
                         auto.add("tts.download.cancel", visible(ui, b.rect), "Cancel download");
                         if b.clicked() {
                             actions.push(Action::CancelDownload);
@@ -296,9 +296,9 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
                             .size(11.0),
                         );
                         ui.horizontal(|ui| {
-                            let ok = ui.button("Download");
+                            let ok = ui.button(tl!("Download"));
                             auto.add("tts.download.confirm", visible(ui, ok.rect), "Download");
-                            let no = ui.button("Cancel");
+                            let no = ui.button(tl!("Cancel"));
                             if ok.clicked() {
                                 actions.push(Action::Download);
                             }
@@ -308,7 +308,7 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
                         });
                     }
                     None => {
-                        ui.label(egui::RichText::new("Natural voices need a one-time download.").color(t.text).size(11.5));
+                        ui.label(egui::RichText::new(tl!("Natural voices need a one-time download.")).color(t.text).size(11.5));
                         let b = ui.button(format!("Download natural voices ({:.0} MB)…", monteer_tts::catalog::size() as f64 / 1e6));
                         auto.add("tts.download", visible(ui, b.rect), "Download natural voices");
                         if b.clicked() {
@@ -356,12 +356,12 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
         }
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Text").color(t.text).size(12.5).strong());
+            ui.label(egui::RichText::new(tl!("Text")).color(t.text).size(12.5).strong());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let (ir, i) = ui.allocate_exact_size(vec2(14.0, 14.0), Sense::hover());
                 icons::paint(ui.painter(), ir, Icon::Info, t.text_faint);
-                i.on_hover_text("Add pause inserts [pause 1s]. Change the number for a longer or shorter pause, e.g. [pause 500ms] or [pause 2s].");
-                let b = ui.small_button("Add pause");
+                i.on_hover_text(tl!("Add pause inserts [pause 1s]. Change the number for a longer or shorter pause, e.g. [pause 500ms] or [pause 2s]."));
+                let b = ui.small_button(tl!("Add pause"));
                 auto.add("tts.addPause", visible(ui, b.rect), "Add pause");
                 if b.clicked() {
                     if !d.text.is_empty() && !d.text.ends_with(' ') {
@@ -374,7 +374,7 @@ pub fn show(app: &mut MonteerApp, ui: &mut egui::Ui, rect: Rect) {
         });
         ui.add_space(4.0);
         let te = egui::TextEdit::multiline(&mut d.text)
-            .hint_text("Type what you want the voice to say")
+            .hint_text(tl!("Type what you want the voice to say"))
             .desired_width(w)
             .desired_rows(8)
             .char_limit(monteer_tts::MAX_TEXT_BYTES);

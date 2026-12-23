@@ -7,6 +7,10 @@
 //! CJK fonts stay system-provided: [`crate::theme`] appends available CJK faces to every family so
 //! Japanese, Chinese and Korean labels and workbook text can render without bundling font files.
 
+use std::collections::HashMap;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use serde::{Deserialize, Serialize};
 
 mod ar;
@@ -120,7 +124,7 @@ impl Language {
     pub fn tr(self, text: &str) -> &str {
         let translated = match self {
             Self::En => None,
-            Self::Ar => ar::translate(text),
+            Self::Ar => ar::translate(text).or_else(|| arabic_label(text)),
             Self::Es => es::translate(text),
             Self::Ja => JAPANESE.iter().find(|(english, _)| *english == text).map(|(_, translated)| *translated),
             Self::Zh => zh::translate(text),
@@ -174,6 +178,87 @@ pub fn set_current(ctx: &egui::Context, language: Language) {
     ctx.data_mut(|d| d.insert_temp(lang_key(), language));
     // Arabic reads right to left even when a label starts with a Latin word.
     egui::epaint::text::bidi::set_prefer_rtl(language == Language::Ar);
+    ARABIC.store(language == Language::Ar, Ordering::Relaxed);
+    // Dialogs, panes and menus build their labels from plain English; they are translated as egui
+    // lays them out. What the workbook holds is drawn under [`verbatim`] and never passes through.
+    egui::widget_text::set_label_translator(Some(label));
+}
+
+static ARABIC: AtomicBool = AtomicBool::new(false);
+
+/// The template `name` in the interface's language.
+pub fn sample(name: &str) -> String {
+    if ARABIC.load(Ordering::Relaxed) { format!("{name}-ar") } else { name.to_string() }
+}
+
+thread_local! {
+    /// How many [`Verbatim`] guards are alive: text drawn then is the user's, not the interface's.
+    static VERBATIM: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// Text drawn while this is alive is shown exactly as it is (cells, charts, sheet names).
+pub struct Verbatim(());
+
+pub fn verbatim() -> Verbatim {
+    VERBATIM.with(|v| v.set(v.get() + 1));
+    Verbatim(())
+}
+
+impl Drop for Verbatim {
+    fn drop(&mut self) {
+        VERBATIM.with(|v| v.set(v.get().saturating_sub(1)));
+    }
+}
+
+fn label(text: &str) -> Option<String> {
+    if !ARABIC.load(Ordering::Relaxed) || VERBATIM.with(std::cell::Cell::get) > 0 {
+        return None;
+    }
+    if text.starts_with(' ') {
+        // Buttons padded with spaces ("   OK   ") keep their padding.
+        let word = text.trim();
+        return label(word).map(|arabic| text.replacen(word, &arabic, 1));
+    }
+    if !text.starts_with(|c: char| c.is_ascii_uppercase()) {
+        return None;
+    }
+    if let Some(found) = ar::translate(text).or_else(|| arabic_label(text)) {
+        return Some(found.to_string());
+    }
+    // "Page 3", "Sum: 12": the words around one value.
+    let (_, patterns) = arabic_labels();
+    patterns.iter().find_map(|(before, after, arabic)| {
+        let value = text.strip_prefix(before)?.strip_suffix(after)?;
+        (!value.is_empty()).then(|| arabic.replacen("{}", value, 1))
+    })
+}
+
+type Labels = (HashMap<String, String>, Vec<(String, String, String)>);
+
+/// `ar_labels.tsv`: whole labels, and those with one value in them.
+fn arabic_labels() -> &'static Labels {
+    static LABELS: OnceLock<Labels> = OnceLock::new();
+    LABELS.get_or_init(|| {
+        let mut whole = HashMap::new();
+        let mut patterns = Vec::new();
+        for line in include_str!("i18n/ar_labels.tsv").lines().filter(|l| !l.starts_with('#')) {
+            let Some((english, arabic)) = line.split_once('\t') else { continue };
+            let (english, arabic) = (english.replace("\\n", "\n"), arabic.replace("\\n", "\n"));
+            match english.split_once("{}") {
+                Some((before, after)) => patterns.push((before.to_string(), after.to_string(), arabic)),
+                None => {
+                    whole.insert(english, arabic);
+                }
+            }
+        }
+        // The longest words first, so "Undo list" is not "Undo" and a value.
+        patterns.sort_by_key(|(b, a, _)| std::cmp::Reverse(b.len() + a.len()));
+        (whole, patterns)
+    })
+}
+
+fn arabic_label(text: &str) -> Option<&'static str> {
+    arabic_labels().0.get(text).map(String::as_str)
 }
 
 /// English label → Japanese. Keys are the exact interface strings (command ids, file names and
@@ -579,6 +664,30 @@ const JAPANESE: &[(&str, &str)] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arabic_labels_cover_the_dialogs_and_leave_the_workbook_alone() {
+        ARABIC.store(true, Ordering::Relaxed);
+        assert_eq!(label("Unhide").as_deref(), Some("إظهار"));
+        assert_eq!(label("Page 3").as_deref(), Some("الصفحة 3"));
+        assert_eq!(label("Undo list").as_deref(), Some("قائمة التراجع"));
+        assert_eq!(label("Pen\nBlue").as_deref(), Some("قلم\nأزرق"));
+        assert_eq!(label("   OK   ").as_deref(), Some("   موافق   "));
+        assert_eq!(label("Kuwait"), None);
+        {
+            let _cells = verbatim();
+            assert_eq!(label("Unhide"), None);
+        }
+        assert!(label("Unhide").is_some());
+        ARABIC.store(false, Ordering::Relaxed);
+        assert_eq!(label("Unhide"), None);
+        for (english, arabic) in &arabic_labels().0 {
+            assert!(!arabic.trim().is_empty() && english.contains('\n') == arabic.contains('\n'), "{english}");
+        }
+        for (before, after, arabic) in &arabic_labels().1 {
+            assert_eq!(arabic.matches("{}").count(), 1, "{before}{{}}{after}");
+        }
+    }
 
     #[test]
     fn translations_are_unique_and_preserve_unknown_text() {

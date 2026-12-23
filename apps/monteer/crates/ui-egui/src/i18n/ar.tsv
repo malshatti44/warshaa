@@ -3582,3 +3582,14 @@
 	Delete this preset	حذف هذا الإعداد المسبق
 	Hardware decoding: Auto uses the system's video decoder (VideoToolbox on macOS, Media Foundation on Windows, VA-API for H.264 and HEVC on Linux) for the streams it supports, and Monteer's own decoder for everything else or if the hardware fails. Media that is already open keeps its decoder until it is reopened.	فك الترميز بالعتاد: الوضع التلقائي يستخدم وحدة فك ترميز الفيديو في النظام (VideoToolbox على macOS، وMedia Foundation على ويندوز، وVA-API لـ H.264 وHEVC على لينكس) للتدفقات التي تدعمها، ووحدة فك ترميز مونتير الخاصة لكل ما عداها أو عند فشل العتاد. الوسائط المفتوحة مسبقاً تحتفظ بوحدة فك ترميزها حتى يُعاد فتحها.
 	Warsha Assistant: ask, and it does it in the app	مساعد ورشة: اطلب ما تريد، وهو ينفّذه في التطبيق
+	Format:	الصيغة:
+	Depth:	العمق:
+	Path:	المسار:
+	Import into project	استيراد إلى المشروع
+	Replace	استبدال
+	Keep existing file	الاحتفاظ بالملف الموجود
+	Download	تنزيل
+	Natural voices need a one-time download.	تحتاج الأصوات الطبيعية إلى تنزيل لمرة واحدة.
+	Add pause inserts [pause 1s]. Change the number for a longer or shorter pause, e.g. [pause 500ms] or [pause 2s].	«إضافة وقفة» تدرج [pause 1s]. غيّر الرقم لوقفة أطول أو أقصر، مثل [pause 500ms] أو [pause 2s].
+	Add pause	إضافة وقفة
+	Type what you want the voice to say	اكتب ما تريد أن يقوله الصوت

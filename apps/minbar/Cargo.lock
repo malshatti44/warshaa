@@ -4983,6 +4983,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "ureq",
+ "warsha-suite",
  "windows-sys 0.61.2",
 ]
 
