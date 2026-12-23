@@ -29,6 +29,20 @@ impl Provider {
         }
     }
 
+    /// The service a pasted key belongs to, from how it starts.
+    pub fn of_key(key: &str) -> Option<Self> {
+        let key = key.trim();
+        if key.starts_with("sk-ant-") {
+            Some(Self::Claude)
+        } else if key.starts_with("AIza") || key.starts_with("AQ.") {
+            Some(Self::Gemini)
+        } else if key.starts_with("sk-") {
+            Some(Self::OpenAi)
+        } else {
+            None
+        }
+    }
+
     pub fn default_model(self) -> &'static str {
         match self {
             Provider::Local => "local",
@@ -289,9 +303,36 @@ pub fn list_models(provider: Provider, key: &str) -> Result<Vec<String>, String>
     Ok(ids)
 }
 
+/// `claude-opus-5-6` as people say it: "Claude Opus 5.6". Names that don't follow the pattern stay.
+pub fn friendly(model: &str) -> String {
+    let title = |w: &str| w.chars().next().map(|c| c.to_uppercase().chain(w.chars().skip(1)).collect::<String>()).unwrap_or_default();
+    let parts: Vec<&str> = model.split('-').collect();
+    match parts.as_slice() {
+        ["claude", name, version @ ..] if !name.is_empty() && name.chars().all(char::is_alphabetic) => {
+            let numbers: Vec<&str> = version.iter().copied().take_while(|v| v.len() < 3 && v.chars().all(|c| c.is_ascii_digit())).collect();
+            format!("Claude {} {}", title(name), numbers.join(".")).trim_end().to_string()
+        }
+        ["gpt", rest @ ..] if !rest.is_empty() => format!("GPT-{}", rest.join(" ")),
+        ["gemini", rest @ ..] if !rest.is_empty() => format!("Gemini {}", rest.iter().map(|w| title(w)).collect::<Vec<_>>().join(" ")),
+        _ => model.to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keys_and_names_are_recognised() {
+        assert_eq!(Provider::of_key(" sk-ant-api03-x"), Some(Provider::Claude));
+        assert_eq!(Provider::of_key("sk-proj-x"), Some(Provider::OpenAi));
+        assert_eq!(Provider::of_key("AIzaSyx"), Some(Provider::Gemini));
+        assert_eq!(Provider::of_key("hello"), None);
+        assert_eq!(friendly("claude-opus-5-6"), "Claude Opus 5.6");
+        assert_eq!(friendly("claude-haiku-4-5-20251001"), "Claude Haiku 4.5");
+        assert_eq!(friendly("gpt-5-mini"), "GPT-5 mini");
+        assert_eq!(friendly("gemini-2.5-flash"), "Gemini 2.5 Flash");
+    }
 
     fn ep(model: &str) -> Endpoint {
         Endpoint { provider: Provider::Claude, local_base: String::new(), key: String::new(), model: model.into(), think: false }

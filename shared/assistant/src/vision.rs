@@ -32,7 +32,8 @@ fn endpoint() -> Result<Endpoint, String> {
         if !local::installed() {
             return Err("the assistant's model isn't downloaded yet: open the assistant panel and download it first".into());
         }
-        let (base, key) = local::ensure_server(&|_| {})?;
+        let model = local::MODELS.iter().rev().find(|m| m.installed()).map_or("balanced", |m| m.id);
+        let (base, key) = local::ensure_server(model, &|_| {})?;
         ep.local_base = base;
         ep.key = key;
     } else if !s.has_key(p) {

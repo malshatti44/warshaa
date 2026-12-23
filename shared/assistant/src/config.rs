@@ -20,13 +20,15 @@ pub struct Settings {
     keys: BTreeMap<String, String>,
     /// Let the model think before it acts (slower, better on long requests).
     pub think: bool,
+    /// The model on this computer each app uses ([`crate::local::Model::id`]).
+    pub local: BTreeMap<String, String>,
     /// Panel width in points.
     pub width: f32,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { provider: Provider::Local, models: BTreeMap::new(), keys: BTreeMap::new(), think: false, width: 380.0 }
+        Self { provider: Provider::Local, models: BTreeMap::new(), keys: BTreeMap::new(), think: false, local: BTreeMap::new(), width: 380.0 }
     }
 }
 
@@ -94,6 +96,15 @@ impl Settings {
                 owner_only(&tmp);
                 let _ = std::fs::rename(&tmp, &f);
             }
+        }
+    }
+
+    /// The model on this computer for `app`: the one chosen there, else the strongest downloaded,
+    /// else the one that suits the app.
+    pub fn local_model(&self, app: &str) -> &'static crate::local::Model {
+        match self.local.get(app) {
+            Some(id) => crate::local::model(id),
+            None => crate::local::MODELS.iter().rev().find(|m| m.installed()).unwrap_or_else(|| crate::local::suggested(app)),
         }
     }
 

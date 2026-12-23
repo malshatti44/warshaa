@@ -15,6 +15,8 @@ Arabic paragraphs are right to left by themselves.
 - Formal Arabic documents: a clear title, short paragraphs, consistent fonts (one for headings, one for text), 1.15–1.5
   line spacing, justified text (`para.align` `{"value":"justify"}`) for long text.
 - Letters: date, recipient, subject line, greeting, body, closing («وتفضلوا بقبول فائق الاحترام والتقدير»), signature.
+- The whole document at once («كل الصفحات على اليمين»): `select.all`, then the formatting command (`para.align`
+  `{"value":"right"}`), then `caret.docStart` to drop the selection. For Arabic text on the right also `para.rtl`.
 - Don't save or export unless asked; then `save_document` with the extension of the format (.docx, .pdf, .odt, …).
 
 ## Core commands (run with `run_command`)

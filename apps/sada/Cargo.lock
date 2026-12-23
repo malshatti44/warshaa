@@ -2151,6 +2151,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "monteer-aac"
+version = "0.7.0"
+dependencies = [
+ "monteer-bitstream",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "monteer-bitstream"
+version = "0.7.0"
+
+[[package]]
+name = "monteer-isobmff"
+version = "0.7.0"
+dependencies = [
+ "monteer-bitstream",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "moxcms"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3397,6 +3417,8 @@ name = "sada-audio-io"
 version = "0.6.1"
 dependencies = [
  "log",
+ "monteer-aac",
+ "monteer-isobmff",
  "proptest",
  "serde",
  "serde_json",
@@ -4557,6 +4579,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "ureq",
+ "warsha-suite",
  "windows-sys 0.61.2",
 ]
 

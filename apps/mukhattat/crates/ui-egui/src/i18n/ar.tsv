@@ -138,7 +138,7 @@
 	Circumference	المحيط
 	Clear History	مسح السجل
 	Clear	مسح
-	Clip	قص
+	Clip	اقتصاص
 	Clip Viewport	قص منفذ العرض
 	Clipboard	الحافظة
 	Close	إغلاق
@@ -263,7 +263,7 @@
 	Edit Attributes...	تحرير السمات...
 	Edit Text...	تحرير النص...
 	Edit Table Cell	تحرير خلية الجدول
-	Elevation	الارتفاع
+	Elevation	المنسوب
 	Ellipse	شكل بيضاوي
 	Elliptical Arc	قوس إهليلجي
 	Enable Dynamic Input (F12)	تمكين الإدخال الديناميكي (F12)
@@ -737,7 +737,7 @@
 	Reset Palettes	إعادة تعيين اللوحات
 	Restore	استعادة
 	Restore Layer State	استعادة حالة الطبقة
-	Reverse	عكس
+	Reverse	عكس الاتجاه
 	Reverse the order	عكس الترتيب
 	Revision Cloud	سحابة المراجعة
 	Revolve	دوران مجسّم
@@ -1038,7 +1038,7 @@
 	Start, End, Radius	البداية، النهاية، نصف القطر
 	Status	الحالة
 	Status Bar	شريط الحالة
-	Stretch	تمديد
+	Stretch	مط
 	Style: Standard	النمط: قياسي
 	Subtract	طرح
 	Sweep	مسح مجسّم
@@ -1124,7 +1124,7 @@
 	Version 2013	الإصدار 2013
 	Version 2018	الإصدار 2018
 	Version {version}	الإصدار {version}
-	Vertical	عمودي
+	Vertical	رأسي
 	VerticalDistance	المسافة العمودية
 	View	عرض
 	ViewCube	مكعب العرض

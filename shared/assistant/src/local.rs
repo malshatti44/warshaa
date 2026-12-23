@@ -58,23 +58,100 @@ pub const RUNTIME: Asset = Asset {
     sha256: "957911e205758c5ffc5e835e631dd428ba7a46c91f8824e3a3e1a2f107aa7c79",
     size: 11_715_425,
 };
-/// Qwen3.5-4B (Apache-2.0), Q4_K_M.
-pub const MODEL: Asset = Asset {
-    file: "Qwen3.5-4B-Q4_K_M.gguf",
-    url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
-    sha256: "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
-    size: 2_740_937_888,
-};
-/// Its vision projector: lets the model see the image.
-pub const VISION: Asset = Asset {
-    file: "mmproj-F16.gguf",
-    url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
-    sha256: "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864",
-    size: 672_423_616,
-};
+/// A model to run on this computer: the network and its vision projector, which lets it see the work.
+pub struct Model {
+    pub id: &'static str,
+    pub name_ar: &'static str,
+    pub name_en: &'static str,
+    /// Memory the computer should have, gigabytes.
+    pub memory: u32,
+    pub weights: Asset,
+    pub vision: Asset,
+}
 
-pub fn total_size() -> u64 {
-    RUNTIME.size + MODEL.size + VISION.size
+impl Model {
+    /// Bytes to download, the runtime included.
+    pub fn size(&self) -> u64 {
+        RUNTIME.size + self.weights.size + self.vision.size
+    }
+
+    /// Downloaded and verified?
+    pub fn installed(&self) -> bool {
+        server_exe().exists() && done_marker(&self.weights).exists() && done_marker(&self.vision).exists()
+    }
+}
+
+/// The models offered, smallest first: the Qwen3.5 family (Apache-2.0), Q4_K_M. An empty checksum
+/// is read from the publisher when downloading (see [`published_sha`]).
+pub const MODELS: [Model; 3] = [
+    Model {
+        id: "light",
+        name_ar: "خفيف",
+        name_en: "Light",
+        memory: 8,
+        weights: Asset {
+            file: "Qwen3.5-2B-Q4_K_M.gguf",
+            url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf",
+            sha256: "",
+            size: 1_280_835_840,
+        },
+        vision: Asset {
+            file: "Qwen3.5-2B-mmproj-F16.gguf",
+            url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/mmproj-F16.gguf",
+            sha256: "",
+            size: 668_227_264,
+        },
+    },
+    Model {
+        id: "balanced",
+        name_ar: "متوازن",
+        name_en: "Balanced",
+        memory: 8,
+        weights: Asset {
+            file: "Qwen3.5-4B-Q4_K_M.gguf",
+            url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+            sha256: "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+            size: 2_740_937_888,
+        },
+        vision: Asset {
+            file: "mmproj-F16.gguf",
+            url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
+            sha256: "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864",
+            size: 672_423_616,
+        },
+    },
+    Model {
+        id: "strong",
+        name_ar: "قوي",
+        name_en: "Strong",
+        memory: 16,
+        weights: Asset {
+            file: "Qwen3.5-9B-Q4_K_M.gguf",
+            url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf",
+            sha256: "",
+            size: 5_680_522_464,
+        },
+        vision: Asset {
+            file: "Qwen3.5-9B-mmproj-F16.gguf",
+            url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/mmproj-F16.gguf",
+            sha256: "",
+            size: 918_166_080,
+        },
+    },
+];
+
+/// The model called `id`, or the balanced one.
+pub fn model(id: &str) -> &'static Model {
+    MODELS.iter().find(|m| m.id == id).unwrap_or(&MODELS[1])
+}
+
+/// The model to suggest in an app. Formulas, coordinates and long documents need the strong one's
+/// reasoning; edits to one picture, clip or slide at a time do well with the balanced one.
+pub fn suggested(app: &str) -> &'static Model {
+    model(match app {
+        "kashf" | "mukhattat" | "watheeq" | "satr" | "nasaq" => "strong",
+        _ => "balanced",
+    })
 }
 
 /// `assistant` in Warsha's data folder: `%LOCALAPPDATA%\Warsha\assistant` on Windows
@@ -98,11 +175,6 @@ fn server_exe() -> PathBuf {
     runtime_dir().join(SERVER)
 }
 
-/// Everything downloaded and verified?
-pub fn installed() -> bool {
-    server_exe().exists() && done_marker(&MODEL).exists() && done_marker(&VISION).exists()
-}
-
 fn done_marker(a: &Asset) -> PathBuf {
     models_dir().join(format!("{}.ok", a.file))
 }
@@ -117,12 +189,19 @@ pub fn disk_size() -> u64 {
     walk(&dir())
 }
 
-/// Remove the model and the runtime (the server must not be running from this app).
+/// Is any model downloaded?
+pub fn installed() -> bool {
+    MODELS.iter().any(Model::installed)
+}
+
+/// Remove every model and the runtime (the server must not be running from this app).
 pub fn uninstall() -> std::io::Result<()> {
     stop_server();
     let _ = std::fs::remove_dir_all(models_dir());
     let _ = std::fs::remove_dir_all(runtime_dir());
-    let _ = std::fs::remove_file(dir().join("server.json"));
+    for m in &MODELS {
+        let _ = std::fs::remove_file(info_file(m.id));
+    }
     Ok(())
 }
 
@@ -136,15 +215,16 @@ pub struct Progress {
 
 /// Download what is missing. `progress` is updated as bytes arrive; `cancel` stops (the partial
 /// file stays and the next run resumes it).
-pub fn install(progress: &Arc<Mutex<Progress>>, cancel: &Arc<AtomicBool>) -> Result<(), String> {
+pub fn install(model: &Model, progress: &Arc<Mutex<Progress>>, cancel: &Arc<AtomicBool>) -> Result<(), String> {
     std::fs::create_dir_all(models_dir()).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(runtime_dir()).map_err(|e| e.to_string())?;
-    let total = total_size();
+    let total = model.size();
     let mut before = 0u64;
-    for a in [&RUNTIME, &VISION, &MODEL] {
+    for a in [&RUNTIME, &model.vision, &model.weights] {
         let done_already = if std::ptr::eq(a, &RUNTIME) { server_exe().exists() } else { done_marker(a).exists() };
         if !done_already {
             let target = models_dir().join(a.file);
+            let sha = if a.sha256.is_empty() { published_sha(a)? } else { a.sha256.to_string() };
             fetch(a, &target, |n| {
                 if let Ok(mut p) = progress.lock() {
                     *p = Progress { done: before + n, total, step: a.file.to_string() };
@@ -153,12 +233,12 @@ pub fn install(progress: &Arc<Mutex<Progress>>, cancel: &Arc<AtomicBool>) -> Res
             if let Ok(mut p) = progress.lock() {
                 p.step = format!("verify {}", a.file);
             }
-            verify(&target, a.sha256)?;
+            verify(&target, &sha)?;
             if std::ptr::eq(a, &RUNTIME) {
                 unpack_runtime(&target)?;
                 let _ = std::fs::remove_file(&target);
             } else {
-                std::fs::write(done_marker(a), a.sha256).map_err(|e| e.to_string())?;
+                std::fs::write(done_marker(a), &sha).map_err(|e| e.to_string())?;
             }
         }
         before += a.size;
@@ -167,6 +247,33 @@ pub fn install(progress: &Arc<Mutex<Progress>>, cancel: &Arc<AtomicBool>) -> Res
         *p = Progress { done: total, total, step: "ready".into() };
     }
     Ok(())
+}
+
+/// The SHA-256 the publisher gives for a file (Hugging Face answers a download with it before
+/// sending the browser to its storage). Without one nothing is downloaded.
+fn published_sha(a: &Asset) -> Result<String, String> {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(30)))
+        .http_status_as_error(false)
+        .max_redirects(0)
+        .max_redirects_will_error(false)
+        .build()
+        .into();
+    let resp = agent.head(a.url).header("User-Agent", "Warsha-Assistant").call().map_err(|e| format!("download {}: {e}", a.file))?;
+    if resp.status().as_u16() >= 400 {
+        return Err(format!("download {}: HTTP {}", a.file, resp.status().as_u16()));
+    }
+    resp.headers()
+        .get("x-linked-etag")
+        .and_then(|v| v.to_str().ok())
+        .and_then(sha_in)
+        .ok_or_else(|| format!("download {}: the publisher gave no checksum", a.file))
+}
+
+/// The checksum in an `ETag` (`"<sha256>"`), when that is what it holds.
+fn sha_in(etag: &str) -> Option<String> {
+    let sha = etag.trim_start_matches("W/").trim_matches('"').to_ascii_lowercase();
+    (sha.len() == 64 && sha.bytes().all(|b| b.is_ascii_hexdigit())).then_some(sha)
 }
 
 fn fetch(a: &Asset, target: &Path, mut on: impl FnMut(u64), cancel: &AtomicBool) -> Result<(), String> {
@@ -308,10 +415,10 @@ struct ServerInfo {
 }
 
 /// The server this process started (killed with the process through a job object).
-static OWN: Mutex<Option<Child>> = Mutex::new(None);
+static OWN: Mutex<Option<(Child, &'static str)>> = Mutex::new(None);
 
-fn info_file() -> PathBuf {
-    dir().join("server.json")
+fn info_file(model: &str) -> PathBuf {
+    dir().join(if model == "balanced" { "server.json".into() } else { format!("server-{model}.json") })
 }
 
 fn healthy(port: u16, key: &str) -> bool {
@@ -325,13 +432,16 @@ fn healthy(port: u16, key: &str) -> bool {
 }
 
 /// `(base url, key)` of a running server: the shared one, or a new one (loading takes a few seconds).
-pub fn ensure_server(on_status: &dyn Fn(&str)) -> Result<(String, String), String> {
-    if let Some(i) = std::fs::read_to_string(info_file()).ok().and_then(|s| serde_json::from_str::<ServerInfo>(&s).ok()) {
+pub fn ensure_server(want: &str, on_status: &dyn Fn(&str)) -> Result<(String, String), String> {
+    if let Some(i) = std::fs::read_to_string(info_file(want)).ok().and_then(|s| serde_json::from_str::<ServerInfo>(&s).ok()) {
         if healthy(i.port, &i.key) {
             return Ok((format!("http://127.0.0.1:{}/v1", i.port), i.key));
         }
     }
-    if !installed() {
+    // Another model was chosen: this app's own server makes room for it.
+    stop_server();
+    let model = model(want);
+    if !model.installed() {
         return Err("the free model is not downloaded".into());
     }
     on_status("starting");
@@ -341,9 +451,9 @@ pub fn ensure_server(on_status: &dyn Fn(&str)) -> Result<(String, String), Strin
     let mut cmd = server_command();
     cmd.current_dir(runtime_dir())
         .arg("-m")
-        .arg(models_dir().join(MODEL.file))
+        .arg(models_dir().join(model.weights.file))
         .arg("--mmproj")
-        .arg(models_dir().join(VISION.file))
+        .arg(models_dir().join(model.vision.file))
         .args(["--jinja", "--host", "127.0.0.1", "--port", &port.to_string(), "--api-key", &key, "-c", "32768", "-np", "2", "--no-webui"])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -353,14 +463,14 @@ pub fn ensure_server(on_status: &dyn Fn(&str)) -> Result<(String, String), Strin
     kill_with_this_process(&child);
     let pid = child.id();
     if let Ok(mut own) = OWN.lock() {
-        *own = Some(child);
+        *own = Some((child, model.id));
     }
     let start = Instant::now();
     loop {
         if healthy(port, &key) {
             break;
         }
-        let exited = OWN.lock().ok().and_then(|mut o| o.as_mut().and_then(|c| c.try_wait().ok().flatten())).is_some();
+        let exited = OWN.lock().ok().and_then(|mut o| o.as_mut().and_then(|(c, _)| c.try_wait().ok().flatten())).is_some();
         if exited || start.elapsed() > Duration::from_secs(240) {
             let tail = std::fs::read_to_string(dir().join("server.log")).unwrap_or_default();
             let tail: String = tail.lines().rev().take(4).collect::<Vec<_>>().join(" | ");
@@ -370,16 +480,16 @@ pub fn ensure_server(on_status: &dyn Fn(&str)) -> Result<(String, String), Strin
         std::thread::sleep(Duration::from_millis(500));
     }
     let info = ServerInfo { port, pid, key: key.clone() };
-    let _ = std::fs::write(info_file(), serde_json::to_string(&info).unwrap_or_default());
+    let _ = std::fs::write(info_file(model.id), serde_json::to_string(&info).unwrap_or_default());
     Ok((format!("http://127.0.0.1:{port}/v1"), key))
 }
 
 pub fn stop_server() {
     if let Ok(mut own) = OWN.lock() {
-        if let Some(mut c) = own.take() {
+        if let Some((mut c, model)) = own.take() {
             terminate(&mut c);
             let _ = c.wait();
-            let _ = std::fs::remove_file(info_file());
+            let _ = std::fs::remove_file(info_file(model));
         }
     }
 }
@@ -468,4 +578,31 @@ pub fn random_hex(bytes: usize) -> String {
         }
     }
     buf.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_models_offered() {
+        for m in &MODELS {
+            assert!(m.weights.url.starts_with("https://huggingface.co/") && m.weights.size > m.vision.size, "{}", m.id);
+            assert_eq!(model(m.id).id, m.id);
+        }
+        assert_eq!(model("").id, "balanced");
+        assert_eq!((suggested("kashf").id, suggested("retoush").id), ("strong", "balanced"));
+        // Every file has its own name on disk.
+        let mut files: Vec<_> = MODELS.iter().flat_map(|m| [m.weights.file, m.vision.file]).collect();
+        files.sort_unstable();
+        files.dedup();
+        assert_eq!(files.len(), 6);
+    }
+
+    #[test]
+    fn only_a_sha256_counts_as_a_checksum() {
+        let sha = "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4";
+        assert_eq!(sha_in(&format!("\"{sha}\"")).as_deref(), Some(sha));
+        assert_eq!(sha_in("\"abc123\""), None);
+    }
 }

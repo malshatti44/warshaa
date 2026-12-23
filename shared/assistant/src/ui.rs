@@ -12,6 +12,9 @@ use crate::llm::{Endpoint, Provider};
 use crate::local::{self, Progress};
 use crate::{AppSpec, Translate};
 
+/// The green of "connected", readable on the light and the dark panel.
+const GOOD: egui::Color32 = egui::Color32::from_rgb(0x2E, 0xA0, 0x5F);
+
 enum Entry {
     User(String),
     Step { label: String, ok: bool, detail: String },
@@ -23,6 +26,14 @@ enum Entry {
 enum View {
     Chat,
     Settings,
+}
+
+/// The ways to give the assistant a model.
+#[derive(Clone, Copy, PartialEq)]
+enum Way {
+    Key,
+    Local,
+    Link,
 }
 
 struct Download {
@@ -49,6 +60,11 @@ pub struct Assistant {
     download: Option<Download>,
     download_error: Option<String>,
     key_input: String,
+    /// The way to connect that is open in the setup cards.
+    way: Way,
+    /// A pasted key being tried: the service, the key, and the answer with its models.
+    trying: Option<(Provider, String, Receiver<Result<Vec<String>, String>>)>,
+    try_error: Option<String>,
     models: Option<Result<Vec<String>, String>>,
     models_rx: Option<Receiver<Result<Vec<String>, String>>>,
     arabic: bool,
@@ -78,6 +94,9 @@ impl Assistant {
             download: None,
             download_error: None,
             key_input: String::new(),
+            way: Way::Key,
+            trying: None,
+            try_error: None,
             models: None,
             models_rx: None,
             arabic: true,
@@ -124,7 +143,8 @@ impl Assistant {
 
     fn endpoint(&self) -> Endpoint {
         let p = self.settings.provider;
-        Endpoint { provider: p, local_base: String::new(), key: self.settings.key(p), model: self.settings.model(p), think: self.settings.think }
+        let model = if p == Provider::Local { self.settings.local_model(self.app.id).id.to_string() } else { self.settings.model(p) };
+        Endpoint { provider: p, local_base: String::new(), key: self.settings.key(p), model, think: self.settings.think }
     }
 
     fn send(&mut self, text: String, state: String) {
@@ -139,7 +159,7 @@ impl Assistant {
 
     fn ready(&self) -> bool {
         match self.settings.provider {
-            Provider::Local => local::installed(),
+            Provider::Local => self.settings.local_model(self.app.id).installed(),
             p => self.settings.has_key(p),
         }
     }
@@ -174,6 +194,29 @@ impl Assistant {
             if let Ok(r) = d.result.try_recv() {
                 self.download = None;
                 self.download_error = r.err().filter(|e| e != "cancelled");
+            }
+        }
+        if let Some((p, key, rx)) = &self.trying
+            && let Ok(answer) = rx.try_recv()
+        {
+            let (p, key) = (*p, key.clone());
+            self.trying = None;
+            match answer {
+                Ok(list) => {
+                    self.settings.provider = p;
+                    self.settings.set_key(p, &key);
+                    if !list.contains(&self.settings.model(p))
+                        && let Some(first) = pick_default(p, &list)
+                    {
+                        self.settings.set_model(p, &first);
+                    }
+                    self.settings.save();
+                    self.key_input.clear();
+                    self.models = Some(Ok(list));
+                    self.view = View::Chat;
+                    self.focus_input = true;
+                }
+                Err(e) => self.try_error = Some(self.explain(&e)),
             }
         }
         if let Some(rx) = &self.models_rx {
@@ -222,7 +265,7 @@ impl Assistant {
             self.settings.width = w;
             self.settings.save();
         }
-        if self.busy || self.download.is_some() || self.models_rx.is_some() {
+        if self.busy || self.download.is_some() || self.models_rx.is_some() || self.trying.is_some() {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
         }
         need
@@ -249,7 +292,21 @@ impl Assistant {
                 }
             });
         });
-        ui.label(RichText::new(short_name(self.settings.provider, self.arabic)).small().weak());
+        let p = self.settings.provider;
+        let using = match p {
+            _ if !self.ready() => self.t("غير متصل بعد", "Not connected yet").to_string(),
+            Provider::Local => {
+                let m = self.settings.local_model(self.app.id);
+                format!("{} · {}", self.t(m.name_ar, m.name_en), self.t("مجاني على جهازك", "free, on this computer"))
+            }
+            p => crate::llm::friendly(&self.settings.model(p)),
+        };
+        ui.horizontal(|ui| {
+            let (dot, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
+            let color = if self.ready() { GOOD } else { ui.visuals().weak_text_color() };
+            ui.painter().circle_filled(dot.center(), 3.5, color);
+            ui.label(RichText::new(using).small().weak());
+        });
     }
 
     fn chat_view(&mut self, ui: &mut egui::Ui, state: &str) -> bool {
@@ -360,23 +417,171 @@ impl Assistant {
         }
     }
 
-    /// First run: download the free model, or go to the settings for a key.
-    fn setup_card(&mut self, ui: &mut egui::Ui) {
-        ui.add_space(8.0);
-        if self.settings.provider != Provider::Local {
-            ui.label(self.t("أضف مفتاح الخدمة من الإعدادات لتبدأ.", "Add the service's key in the settings to start."));
-            if ui.button(self.t("فتح الإعدادات", "Open settings")).clicked() {
-                self.view = View::Settings;
-            }
-            return;
+    /// What went wrong with a pasted key, in words that say what to do.
+    fn explain(&self, e: &str) -> String {
+        let low = e.to_lowercase();
+        if low.starts_with("network") {
+            self.t("تعذّر الاتصال بالخدمة. تحقق من الإنترنت ثم أعد المحاولة.", "Couldn't reach the service. Check the internet connection and try again.").into()
+        } else if ["invalid", "incorrect", "api key", "api_key", "unauthorized", "refused", "credential"].iter().any(|w| low.contains(w)) {
+            self.t("المفتاح غير صحيح أو ملغى. انسخه كاملًا من صفحة المفاتيح والصقه من جديد.", "The key is wrong or was revoked. Copy the whole key from the keys page and paste it again.").into()
+        } else {
+            e.to_string()
         }
-        ui.label(RichText::new(self.t("نموذج ورشة المجاني", "The free Warsha model")).strong());
-        ui.label(self.t(
-            "يعمل المساعد بنموذج ذكاء اصطناعي مفتوح المصدر على جهازك: مجاني، بلا حساب، ويعمل دون إنترنت بعد تنزيله مرة واحدة لكل تطبيقات ورشة.",
-            "The assistant runs an open-source AI model on your computer: free, no account, and offline after a one-time download shared by all Warsha apps.",
-        ));
+    }
+
+    /// Nothing connected yet: the ways to connect.
+    fn setup_card(&mut self, ui: &mut egui::Ui) {
+        ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            ui.add_space(6.0);
+            ui.label(RichText::new(self.t("وصّل المساعد في دقيقة", "Connect the assistant in a minute")).strong().size(16.0));
+            ui.label(self.t(
+                "بعد التوصيل اكتب طلبك بكلامك، والمساعد يرى المستند وينفّذ التعديل فيه مباشرة.",
+                "Once connected, ask in your own words: the assistant sees your document and makes the change in it.",
+            ));
+            ui.add_space(8.0);
+            self.ways(ui);
+        });
+    }
+
+    /// The three ways, one open at a time.
+    fn ways(&mut self, ui: &mut egui::Ui) {
+        let titles = [
+            (Way::Key, self.t("Claude أو ChatGPT أو Gemini", "Claude, ChatGPT or Gemini"), self.t("بمفتاح من حسابك · الأدق في الطلبات الصعبة", "With a key from your account · best on hard requests")),
+            (Way::Local, self.t("نموذج مجاني على جهازك", "A free model on this computer"), self.t("تنزيل مرة واحدة · يعمل دون إنترنت", "One download · works offline")),
+            (Way::Link, self.t("من برنامج Claude أو ChatGPT نفسه", "From the Claude or ChatGPT app itself"), self.t("باشتراكك الحالي، دون مفتاح", "With your current plan, no key")),
+        ];
+        for (way, title, about) in titles {
+            let open = self.way == way;
+            let v = ui.visuals();
+            let stroke = if open { Stroke::new(1.5, v.selection.bg_fill) } else { v.widgets.noninteractive.bg_stroke };
+            let frame = Frame::NONE.stroke(stroke).fill(v.faint_bg_color).corner_radius(10.0).inner_margin(Margin::symmetric(12, 10));
+            frame.show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                let head = ui
+                    .vertical(|ui| {
+                        ui.set_width(ui.available_width());
+                        ui.spacing_mut().item_spacing.y = 2.0;
+                        ui.add(egui::Label::new(RichText::new(title).strong()).selectable(false));
+                        ui.add(egui::Label::new(RichText::new(about).small().weak()).selectable(false));
+                    })
+                    .response
+                    .interact(egui::Sense::click())
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                head.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, open, title));
+                if head.clicked() {
+                    self.way = way;
+                }
+                if open {
+                    ui.add_space(8.0);
+                    match way {
+                        Way::Key => self.key_way(ui),
+                        Way::Local => self.local_way(ui),
+                        Way::Link => self.link_way(ui),
+                    }
+                }
+            });
+            ui.add_space(6.0);
+        }
+    }
+
+    fn key_way(&mut self, ui: &mut egui::Ui) {
+        step(ui, 1, self.t("افتح صفحة المفاتيح، وسجّل دخولك، وأنشئ مفتاحًا جديدًا:", "Open the keys page, sign in and create a new key:"), self.arabic);
+        ui.horizontal_wrapped(|ui| {
+            for (p, name) in [(Provider::Claude, "Claude"), (Provider::OpenAi, "ChatGPT"), (Provider::Gemini, "Gemini")] {
+                if ui.button(name).on_hover_text(p.key_page()).clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(p.key_page()));
+                }
+            }
+        });
         ui.add_space(6.0);
-        let size = gb(local::total_size(), self.arabic);
+        step(ui, 2, self.t("انسخ المفتاح والصقه هنا:", "Copy the key and paste it here:"), self.arabic);
+        let hint = self.t("المفتاح", "The key");
+        let field = ui.add(TextEdit::singleline(&mut self.key_input).password(true).desired_width(f32::INFINITY).hint_text(hint));
+        if field.changed() {
+            self.try_error = None;
+        }
+        let key = self.key_input.trim().to_string();
+        let found = Provider::of_key(&key);
+        match found {
+            Some(p) => {
+                ui.label(RichText::new(format!("{} {}", self.t("✓ مفتاح", "✓ A key for"), p.name(self.arabic))).small().color(GOOD));
+            }
+            None if key.len() > 8 => {
+                ui.label(RichText::new(self.t("هذا لا يشبه مفتاح Claude أو ChatGPT أو Gemini.", "This doesn't look like a Claude, ChatGPT or Gemini key.")).small().color(ui.visuals().warn_fg_color));
+            }
+            None => {}
+        }
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if self.trying.is_some() {
+                ui.spinner();
+                ui.label(self.t("أتحقق من المفتاح…", "Checking the key…"));
+            } else {
+                let go = ui.add_enabled(found.is_some(), egui::Button::new(RichText::new(self.t("توصيل", "Connect")).strong()));
+                let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                if (go.clicked() || enter)
+                    && let Some(p) = found
+                {
+                    self.try_key(p, key, ui.ctx());
+                }
+                if ui.button(self.t("لصق", "Paste")).clicked() {
+                    field.request_focus();
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::RequestPaste);
+                }
+            }
+        });
+        if let Some(e) = &self.try_error {
+            ui.colored_label(ui.visuals().error_fg_color, e);
+        }
+        ui.add_space(4.0);
+        ui.label(RichText::new(self.t(
+            "المفتاح له رصيد مستقل عن الاشتراك الشهري، وتدفع حسب الاستخدام. يُحفظ على جهازك فقط، ويُرسل طلبك وصورة العمل إلى الخدمة التي اخترتها.",
+            "A key has its own credit, separate from a monthly plan, and is billed by use. It is kept on this computer only; your request and a picture of the work go to the service you chose.",
+        )).small().weak());
+    }
+
+    fn try_key(&mut self, p: Provider, key: String, ctx: &egui::Context) {
+        let (tx, rx) = channel();
+        let (ctx, k) = (ctx.clone(), key.clone());
+        std::thread::spawn(move || {
+            let _ = tx.send(crate::llm::list_models(p, &k));
+            ctx.request_repaint();
+        });
+        self.try_error = None;
+        self.trying = Some((p, key, rx));
+    }
+
+    fn local_way(&mut self, ui: &mut egui::Ui) {
+        let chosen = self.settings.local_model(self.app.id);
+        let suits = local::suggested(self.app.id);
+        for m in &local::MODELS {
+            let mut line = format!("{} · {}", self.t(m.name_ar, m.name_en), gb(m.size(), self.arabic));
+            if m.id == suits.id {
+                line = format!("{line} · {} {}", self.t("المقترح لتطبيق", "suggested for"), self.t(self.app.name_ar, self.app.name_en));
+            }
+            let picked = ui.add_enabled_ui(self.download.is_none(), |ui| ui.radio(chosen.id == m.id, line)).inner;
+            if picked.clicked() {
+                self.settings.local.insert(self.app.id.to_string(), m.id.to_string());
+                self.settings.save();
+            }
+            let about = if self.arabic {
+                let memory = digits(&m.memory.to_string());
+                match m.id {
+                    "light" => format!("للأجهزة الضعيفة والطلبات القصيرة. ذاكرة {memory} غيغا."),
+                    "balanced" => format!("للتعديلات اليومية ورؤية الصور. ذاكرة {memory} غيغا، ويفضّل كرت شاشة."),
+                    _ => format!("للمعادلات والمستندات الطويلة والطلبات المركّبة. ذاكرة {memory} غيغا، ويفضّل كرت شاشة."),
+                }
+            } else {
+                match m.id {
+                    "light" => format!("For modest computers and short requests. {} GB of memory.", m.memory),
+                    "balanced" => format!("For everyday edits and seeing pictures. {} GB of memory, better with a graphics card.", m.memory),
+                    _ => format!("For formulas, long documents and requests with many steps. {} GB of memory, better with a graphics card.", m.memory),
+                }
+            };
+            ui.label(RichText::new(about).small().weak());
+            ui.add_space(2.0);
+        }
+        ui.add_space(4.0);
         if let Some(d) = &self.download {
             let p = d.progress.lock().map(|p| p.clone()).unwrap_or_default();
             let frac = if p.total > 0 { p.done as f32 / p.total as f32 } else { 0.0 };
@@ -385,28 +590,64 @@ impl Assistant {
             if ui.button(self.t("إيقاف مؤقت", "Pause")).clicked() {
                 d.cancel.store(true, Ordering::Relaxed);
             }
-        } else {
-            if ui.button(RichText::new(format!("{} ({size})", self.t("تنزيل النموذج", "Download the model"))).strong()).clicked() {
-                self.start_download(ui.ctx());
+        } else if chosen.installed() {
+            if self.settings.provider == Provider::Local {
+                ui.label(RichText::new(self.t("✓ جاهز ومستخدم الآن", "✓ Ready and in use")).color(GOOD));
+            } else if ui.button(RichText::new(self.t("استخدم هذا النموذج", "Use this model")).strong()).clicked() {
+                self.use_local();
             }
-            if let Some(e) = &self.download_error {
-                ui.colored_label(ui.visuals().error_fg_color, format!("{}: {e}", self.t("تعذّر التنزيل", "Download failed")));
+        } else {
+            let label = format!("{} ({})", self.t("تنزيل النموذج", "Download the model"), gb(chosen.size(), self.arabic));
+            if ui.button(RichText::new(label).strong()).clicked() {
+                self.start_download(chosen, ui.ctx());
             }
         }
-        ui.add_space(10.0);
-        ui.label(RichText::new(self.t("أو استخدم Claude أو ChatGPT أو Gemini بمفتاحك:", "Or use Claude, ChatGPT or Gemini with your key:")).small().weak());
-        if ui.link(self.t("الإعدادات", "Settings")).clicked() {
-            self.view = View::Settings;
+        if let Some(e) = &self.download_error {
+            ui.colored_label(ui.visuals().error_fg_color, format!("{}: {e}", self.t("تعذّر التنزيل", "Download failed")));
+        }
+        ui.add_space(4.0);
+        ui.label(RichText::new(self.t(
+            "لا يخرج شيء من جهازك، ويُنزَّل مرة واحدة لكل تطبيقات ورشة. مبني على Qwen3.5 المفتوح المصدر (Apache-2.0) ومحرك llama.cpp (MIT).",
+            "Nothing leaves your computer, and one download serves every Warsha app. Built on the open-source Qwen3.5 (Apache-2.0) and llama.cpp (MIT).",
+        )).small().weak());
+    }
+
+    fn use_local(&mut self) {
+        self.settings.provider = Provider::Local;
+        self.settings.save();
+        self.models = None;
+        self.view = View::Chat;
+        self.focus_input = true;
+    }
+
+    fn link_way(&mut self, ui: &mut egui::Ui) {
+        let lines = [
+            self.t("افتح «ورشة» واضغط «الذكاء الاصطناعي».", "Open Warsha and press AI."),
+            self.t("اضغط «ربط» بجانب برنامجك: Claude أو ChatGPT أو Gemini.", "Press Link beside your app: Claude, ChatGPT or Gemini."),
+            self.t("اطلب من البرنامج نفسه، وهو يفتح التطبيق وينفّذ أمامك.", "Ask in that app: it opens this one and does the work in front of you."),
+        ];
+        for (i, l) in (1u8..).zip(lines) {
+            step(ui, i, l, self.arabic);
+        }
+        ui.add_space(4.0);
+        let hub = warsha_suite::link::hub().is_some();
+        if ui.add_enabled(hub, egui::Button::new(RichText::new(self.t("فتح ورشة للربط", "Open Warsha to link")).strong())).clicked() {
+            warsha_suite::link::open_hub_ai();
+        }
+        if !hub {
+            ui.label(RichText::new(self.t("برنامج «ورشة» الذي يثبّت التطبيقات غير موجود على هذا الجهاز.", "The Warsha app that installs the others isn't on this computer.")).small().weak());
+        } else if !cfg!(windows) {
+            ui.label(RichText::new(self.t("الربط متاح حاليًا على ويندوز.", "Linking is available on Windows for now.")).small().weak());
         }
     }
 
-    fn start_download(&mut self, ctx: &egui::Context) {
+    fn start_download(&mut self, model: &'static local::Model, ctx: &egui::Context) {
         let progress = Arc::new(Mutex::new(Progress::default()));
         let cancel = Arc::new(AtomicBool::new(false));
         let (tx, result) = channel();
         let (p, c, ctx) = (Arc::clone(&progress), Arc::clone(&cancel), ctx.clone());
         std::thread::spawn(move || {
-            let r = local::install(&p, &c);
+            let r = local::install(model, &p, &c);
             let _ = tx.send(r);
             ctx.request_repaint();
         });
@@ -416,101 +657,74 @@ impl Assistant {
 
     fn settings_view(&mut self, ui: &mut egui::Ui) {
         ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            ui.label(RichText::new(self.t("النموذج", "Model")).strong());
-            let before = self.settings.provider;
-            for p in Provider::ALL {
-                ui.radio_value(&mut self.settings.provider, p, p.name(self.arabic));
-            }
-            if self.settings.provider != before {
-                self.settings.save();
-                self.key_input.clear();
-                self.models = None;
-            }
-            ui.add_space(8.0);
             let p = self.settings.provider;
-            if p == Provider::Local {
-                if local::installed() {
-                    ui.label(format!("{} {}", self.t("منزَّل على جهازك:", "Downloaded:"), gb(local::disk_size(), self.arabic)));
-                    ui.label(RichText::new(self.t("لا يخرج شيء من جهازك: الطلبات والصور تبقى محلية.", "Nothing leaves your computer: requests and images stay local.")).small().weak());
-                    if ui.button(self.t("حذف النموذج من الجهاز", "Delete the model")).clicked() {
-                        let _ = local::uninstall();
-                    }
-                } else {
-                    ui.label(self.t("غير منزَّل بعد: يُنزَّل من صفحة المحادثة.", "Not downloaded yet: download it from the chat page."));
-                }
-            } else {
-                ui.horizontal(|ui| {
-                    ui.label(self.t("المفتاح (API key):", "API key:"));
-                    if self.settings.has_key(p) {
-                        ui.label(RichText::new(self.t("محفوظ ✓", "saved ✓")).weak());
-                    }
-                });
-                let hint = if self.settings.has_key(p) {
-                    self.t("اكتب مفتاحاً جديداً لاستبداله", "Type a new key to replace it")
-                } else {
-                    self.t("الصق المفتاح هنا", "Paste the key here")
-                };
-                ui.add(TextEdit::singleline(&mut self.key_input).password(true).desired_width(f32::INFINITY).hint_text(hint));
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(!self.key_input.trim().is_empty(), egui::Button::new(self.t("حفظ المفتاح", "Save key"))).clicked() {
-                        self.settings.set_key(p, &self.key_input);
-                        self.settings.save();
-                        self.key_input.clear();
-                        self.fetch_models(ui.ctx());
-                    }
-                    if self.settings.has_key(p) && ui.button(self.t("حذف", "Remove")).clicked() {
-                        self.settings.set_key(p, "");
-                        self.settings.save();
-                        self.models = None;
-                    }
-                    ui.hyperlink_to(self.t("احصل على مفتاح", "Get a key"), p.key_page());
-                });
-                ui.add_space(6.0);
-                ui.horizontal(|ui| {
-                    ui.label(self.t("الطراز:", "Model:"));
-                    let mut model = self.settings.model(p);
-                    let list = self.models.as_ref().and_then(|m| m.as_ref().ok()).cloned().unwrap_or_default();
-                    if list.is_empty() {
-                        if ui.add(TextEdit::singleline(&mut model).desired_width(200.0)).changed() {
-                            self.settings.set_model(p, &model);
+            // What is connected, and switching between those.
+            let connected: Vec<Provider> =
+                Provider::ALL.into_iter().filter(|p| if *p == Provider::Local { local::installed() } else { self.settings.has_key(*p) }).collect();
+            if !connected.is_empty() {
+                ui.label(RichText::new(self.t("المتصل", "Connected")).strong());
+                for c in connected {
+                    ui.horizontal(|ui| {
+                        if ui.radio(p == c, c.name(self.arabic)).clicked() && p != c {
+                            self.settings.provider = c;
                             self.settings.save();
+                            self.models = None;
                         }
-                        if self.settings.has_key(p) && self.models_rx.is_none() && ui.button(self.t("تحديث القائمة", "Load list")).clicked() {
-                            self.fetch_models(ui.ctx());
+                        if c != Provider::Local && ui.small_button(self.t("فصل", "Disconnect")).clicked() {
+                            self.settings.set_key(c, "");
+                            self.settings.save();
+                            self.models = None;
                         }
-                    } else {
-                        egui::ComboBox::from_id_salt("warsha-assistant-model").selected_text(&model).show_ui(ui, |ui| {
-                            for m in &list {
-                                if ui.selectable_label(*m == model, m).clicked() {
-                                    self.settings.set_model(p, m);
-                                    self.settings.save();
-                                }
-                            }
-                        });
-                    }
-                    if self.models_rx.is_some() {
-                        ui.spinner();
-                    }
-                });
-                if let Some(Err(e)) = &self.models {
-                    ui.colored_label(ui.visuals().error_fg_color, e);
+                    });
                 }
-                ui.label(RichText::new(self.t(
-                    "الطلبات وصور العمل تُرسل إلى الخدمة، والتكلفة على حسابك فيها حسب الاستخدام. المفتاح محفوظ مشفّراً لمستخدم ويندوز هذا.",
-                    "Requests and pictures of your work go to the service, billed to your account there. The key is stored encrypted for this Windows user.",
-                )).small().weak());
+                ui.add_space(8.0);
             }
-            ui.add_space(10.0);
+            let p = self.settings.provider;
+            if p != Provider::Local && self.settings.has_key(p) {
+                self.model_choice(ui, p);
+            }
             let think = self.t("تفكير أعمق (أبطأ، وأدق في الطلبات الطويلة)", "Think deeper (slower, better on long requests)");
             if ui.checkbox(&mut self.settings.think, think).changed() {
                 self.settings.save();
             }
             ui.add_space(12.0);
-            ui.label(RichText::new(self.t(
-                "نموذج ورشة مبني على Qwen3.5-4B مفتوح المصدر (Apache-2.0)، ويعمل بمحرك llama.cpp (MIT).",
-                "The Warsha model is built on the open-source Qwen3.5-4B (Apache-2.0) and runs on llama.cpp (MIT).",
-            )).small().weak());
+            ui.label(RichText::new(self.t("إضافة أو تغيير", "Add or change")).strong());
+            ui.add_space(4.0);
+            self.ways(ui);
+            if local::installed() && self.download.is_none() {
+                ui.label(RichText::new(format!("{} {}", self.t("مساحة النماذج على جهازك:", "Models on this computer:"), gb(local::disk_size(), self.arabic))).small().weak());
+                if ui.button(self.t("حذف النماذج من الجهاز", "Delete the models from this computer")).clicked() {
+                    let _ = local::uninstall();
+                }
+            }
         });
+    }
+
+    fn model_choice(&mut self, ui: &mut egui::Ui, p: Provider) {
+        if self.models.is_none() && self.models_rx.is_none() {
+            self.fetch_models(ui.ctx());
+        }
+        let current = self.settings.model(p);
+        let list = self.models.as_ref().and_then(|m| m.as_ref().ok()).cloned().unwrap_or_default();
+        ui.horizontal(|ui| {
+            ui.label(self.t("النموذج:", "Model:"));
+            egui::ComboBox::from_id_salt("warsha-assistant-model").selected_text(crate::llm::friendly(&current)).show_ui(ui, |ui| {
+                for m in &list {
+                    if ui.selectable_label(*m == current, crate::llm::friendly(m)).on_hover_text(m).clicked() {
+                        self.settings.set_model(p, m);
+                        self.settings.save();
+                    }
+                }
+            });
+            if self.models_rx.is_some() {
+                ui.spinner();
+            }
+        });
+        if let Some(Err(e)) = &self.models {
+            let e = self.explain(e);
+            ui.colored_label(ui.visuals().error_fg_color, e);
+        }
+        ui.add_space(4.0);
     }
 
     fn fetch_models(&mut self, ctx: &egui::Context) {
@@ -601,29 +815,30 @@ fn examples(app: &str, arabic: bool) -> [&'static str; 4] {
     }
 }
 
-fn short_name(p: Provider, arabic: bool) -> &'static str {
-    match (p, arabic) {
-        (Provider::Local, true) => "مجاني · على جهازك",
-        (Provider::Local, false) => "free · on this computer",
-        (Provider::Claude, _) => "Claude",
-        (Provider::OpenAi, _) => "ChatGPT",
-        (Provider::Gemini, _) => "Gemini",
-    }
+/// A numbered line of instructions.
+fn step(ui: &mut egui::Ui, n: u8, text: &str, arabic: bool) {
+    let n = if arabic { digits(&n.to_string()) } else { n.to_string() };
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(format!("{n}.")).strong());
+        ui.label(text);
+    });
+}
+
+/// `s` with Arabic-Indic digits.
+fn digits(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            '0'..='9' => char::from_u32(0x0660 + c as u32 - '0' as u32).unwrap_or(c),
+            '.' => '٫',
+            c => c,
+        })
+        .collect()
 }
 
 /// `2.7 GB`, in Arabic-Indic digits in the Arabic interface.
 fn gb(bytes: u64, arabic: bool) -> String {
     let s = format!("{:.1}", bytes as f64 / 1e9);
-    if arabic {
-        let digits: String = s.chars().map(|c| match c {
-            '0'..='9' => char::from_u32(0x0660 + c as u32 - '0' as u32).unwrap_or(c),
-            '.' => '٫',
-            c => c,
-        }).collect();
-        format!("{digits} غيغابايت")
-    } else {
-        format!("{s} GB")
-    }
+    if arabic { format!("{} غيغابايت", digits(&s)) } else { format!("{s} GB") }
 }
 
 /// A sensible model from a provider's list when the saved one isn't offered.

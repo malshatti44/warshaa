@@ -343,7 +343,7 @@ pub fn show(app: &mut SoundApp, ctx: &egui::Context) {
                     });
                     ui.horizontal(|ui| {
                         egui::ComboBox::from_label("Format").selected_text(format.to_uppercase()).show_ui(ui, |ui| {
-                            for f in ["wav", "aiff", "flac"] {
+                            for f in ["wav", "aiff", "flac", "m4a"] {
                                 ui.selectable_value(format, f.to_string(), f.to_uppercase());
                             }
                         });

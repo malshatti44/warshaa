@@ -307,6 +307,7 @@ pub fn bounce_stems_with(e: &Engine, dir: &str, r: Range, opts: &EncodeOptions, 
     let ext = match opts.format {
         FileFormat::Aiff => "aif",
         FileFormat::Flac => "flac",
+        FileFormat::Aac => "m4a",
         _ => "wav",
     };
     let mut out = Vec::new();

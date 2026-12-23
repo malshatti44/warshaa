@@ -241,6 +241,9 @@ Rules:
 - Commands: use the ids in the guide below; for anything else call `find_commands` and use the `params` it returns
   exactly. Never invent ids or parameter names. Tools (open_file, save_file, …) are called directly, never through
   run_command.
+- See your work: before changing how something looks, `look` at it when you have that tool, and `look` again after the
+  change. If the result isn't what was asked (text cut off, things overlapping, the wrong side), fix it before you answer.
+- «الكل» / "all pages" / "the whole document" means every page: select everything first, or repeat for each page.
 - When a tool fails, read the error and fix the call, or try another command, before giving up.
 - Honesty: say something was done only when its tool call succeeded. If you could not do it, say so plainly.
 - Do only what was asked: don't open, save or export files, and don't add extras, unless the request asks for it.
@@ -482,7 +485,7 @@ impl Worker {
             let arabic = self.arabic;
             let out = self.out.clone();
             let ctx = self.ctx.clone();
-            let (base, key) = local::ensure_server(&move |s| {
+            let (base, key) = local::ensure_server(&ep.model, &move |s| {
                 let msg = match (s, arabic) {
                     ("starting", true) => "تشغيل النموذج…",
                     ("starting", false) => "Starting the model…",
@@ -527,7 +530,7 @@ impl Worker {
                 Ok(r) => r,
                 // The shared local server went away with the app that started it: start another.
                 Err(e) if ep.provider == Provider::Local && e.starts_with("network") => {
-                    let (base, key) = local::ensure_server(&|_| {})?;
+                    let (base, key) = local::ensure_server(&ep.model, &|_| {})?;
                     ep.local_base = base;
                     ep.key = key;
                     llm::complete(&ep, &self.messages, &tools)?

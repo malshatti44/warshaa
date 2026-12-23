@@ -185,7 +185,27 @@ fn services() -> Services {
             }
             dialog.pick_file().map(|p| p.to_string_lossy().to_string())
         })),
-        pick_save: Some(Box::new(|name: &str| rfd::FileDialog::new().set_file_name(name).save_file().map(|p| p.to_string_lossy().to_string()))),
+        pick_save: Some(Box::new(|name: &str| {
+            let ext = std::path::Path::new(name).extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
+            let label = match ext.as_str() {
+                "nasaq" => "Nasaq",
+                "idml" => "InDesign Markup (IDML)",
+                "pdf" => "PDF",
+                "epub" => "EPUB",
+                "html" => "HTML",
+                "docx" => "Word",
+                _ => ext.as_str(),
+            };
+            let mut dialog = rfd::FileDialog::new().set_file_name(name);
+            if !ext.is_empty() {
+                dialog = dialog.add_filter(label, &[ext.as_str()]);
+            }
+            // InDesign opens IDML, so a document can be saved for it from the same dialog.
+            if ext == "nasaq" {
+                dialog = dialog.add_filter("InDesign Markup (IDML)", &["idml"]);
+            }
+            dialog.save_file().map(|p| p.to_string_lossy().to_string())
+        })),
         read: Some(Box::new(|p: &str| std::fs::read(p).map_err(|e| e.to_string()))),
         write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))),
         ..Default::default()

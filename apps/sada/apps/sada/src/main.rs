@@ -171,7 +171,7 @@ fn services() -> Services {
                 "wav" => rfd::FileDialog::new().add_filter("WAV", &["wav"]),
                 "flac" => rfd::FileDialog::new().add_filter("FLAC", &["flac"]),
                 "aiff" => rfd::FileDialog::new().add_filter("AIFF", &["aiff", "aif"]),
-                "mp3" => rfd::FileDialog::new().add_filter("MP3", &["mp3"]),
+                "m4a" => rfd::FileDialog::new().add_filter("M4A", &["m4a"]),
                 _ => rfd::FileDialog::new().add_filter("Sada Session", &["sada", "scraft"]),
             };
             if let Some(n) = path.file_name().and_then(|n| n.to_str()) {

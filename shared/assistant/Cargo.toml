@@ -17,6 +17,7 @@ sha2 = "0.10"
 base64 = "0.22"
 png = "0.17"
 log = "0.4"
+warsha-suite = { path = "../suite" }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [

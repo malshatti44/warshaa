@@ -12,6 +12,7 @@ const TEMPLATES: &[Template] = &[
 ];
 
 const EXPORTS: &[Export] = &[
+    Export::new("m4a", "صوت M4A للجوال والمشاركة", "M4A for phones and sharing", "m4a"),
     Export::new("wav", "صوت WAV بجودة كاملة", "WAV, full quality", "wav"),
     Export::new("flac", "صوت FLAC مضغوط بلا فقد", "FLAC, lossless", "flac"),
 ];
@@ -73,7 +74,13 @@ fn act(app: &mut SoundApp, ctx: &egui::Context, action: Action) {
         Action::Export(ext) => {
             let name = format!("{}.{ext}", app.engine.session().name);
             match app.services.pick_save.as_ref().and_then(|pick| pick("file.bounce_mix", &name)) {
-                Some(p) => app.run("file.bounce_mix", json!({"path": p, "format": ext})),
+                Some(p) => {
+                    let mut q = json!({"path": p, "format": ext});
+                    if ext == "m4a" {
+                        q["fold_down"] = json!("stereo");
+                    }
+                    app.run("file.bounce_mix", q)
+                }
                 None => Ok(json!(null)),
             }
         }

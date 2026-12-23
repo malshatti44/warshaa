@@ -181,7 +181,7 @@ C major	دو الكبير
 G major	صول الكبير
 Click a take (or the selection) to promote it to the main playlist	انقر لقطة (أو التحديد) لترقيتها إلى قائمة التشغيل الرئيسية
 New...	جديد...
-Duplicate...	تكرار...
+Duplicate...	نسخة مكررة...
 Delete Unused...	حذف غير المستخدم...
 MASTER	رئيسي
 INST	آلة
@@ -417,7 +417,7 @@ Vel −10	السرعة −10
 Vel +10	السرعة +10
 Quantize	تكميم
 Quantize to the grid	تكميم إلى الشبكة
-Velocity	السرعة
+Velocity	شدة العزف
 no output	لا خرج
 bus?	ناقل؟
 PREAMP	المضخّم الأولي
@@ -635,7 +635,7 @@ Session comments	تعليقات الجلسة
 Select a MIDI clip.	حدد مقطع MIDI.
 Start (ticks)	البداية (نبضات)
 Note	ملاحظة
-Vel	السرعة
+Vel	الشدة
 Click keys to step-enter notes into the selected MIDI clip at the insertion point.	انقر المفاتيح لإدخال النغمات خطوة بخطوة في مقطع MIDI المحدد عند نقطة الإدراج.
 Parent folder	المجلد الأصل
 Double-click to import audio/MIDI at the insertion point or open a session.	انقر نقراً مزدوجاً لاستيراد صوت/MIDI عند نقطة الإدراج أو لفتح جلسة.
@@ -666,12 +666,12 @@ Audio as MIDI	الصوت إلى MIDI
 Copy Special	نسخ خاص
 AudioSuite Process	معالجة AudioSuite
 List CLAP Plugins	سرد مكونات CLAP
-Clip	قص
+Clip	مقطع
 Rating	التقييم
 Group	تجميع
 Ungroup	فك التجميع
 Ungroup All	فك تجميع الكل
-Loop...	تكرار...
+Loop...	تكرار حلقي...
 Clip Gain	كسب المقطع
 Nudge Clip Gain Up	رفع كسب المقطع قليلاً
 Nudge Clip Gain Down	خفض كسب المقطع قليلاً
@@ -713,7 +713,7 @@ Extend Edit Up	مد التحرير لأعلى
 Extend Edit Down	مد التحرير لأسفل
 Remove Edit from Top	إزالة التحرير من الأعلى
 Remove Edit from Bottom	إزالة التحرير من الأسفل
-Duplicate	تكرار
+Duplicate	نسخة مكررة
 Repeat...	تكرار...
 Shift...	إزاحة...
 Insert Silence	إدراج صمت

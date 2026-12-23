@@ -197,7 +197,7 @@ impl LauncherUi {
             alerts: Vec::new(),
             search: String::new(),
             toasts: Vec::new(),
-            dialog: None,
+            dialog: (std::env::var("WARSHA_OPEN").as_deref() == Ok("ai")).then_some(Dialog::Ai),
             detail: None,
             detail_shown: None,
             detail_shot: 0,
@@ -290,6 +290,10 @@ impl LauncherUi {
         if !self.started {
             self.started = true;
             self.backend.send(Command::CheckForUpdates { force: false });
+            // An app's assistant opened the launcher to link an AI app.
+            if self.dialog == Some(Dialog::Ai) {
+                self.backend.send(Command::AiStatus);
+            }
         }
         let now = self.backend.now();
         if self.last_detect == 0 {

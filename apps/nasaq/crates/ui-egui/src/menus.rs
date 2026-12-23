@@ -765,7 +765,9 @@ pub fn run_ui(app: &mut DesignApp, id: &str, p: &Value) -> Option<Result<Value, 
         "app.saveDialog" => {
             let name = app.session.active().map(|d| format!("{}.nasaq", d.doc.title)).unwrap_or_default();
             if let Some(path) = app.services.pick_save.as_mut().and_then(|f| f(&name)) {
-                return Some(app.run("file.saveAs", json!({"path": path})));
+                // IDML is a copy for InDesign: the document itself stays a Nasaq one.
+                let id = if path.to_ascii_lowercase().ends_with(".idml") { "file.exportIdml" } else { "file.saveAs" };
+                return Some(app.run(id, json!({"path": path})));
             }
             Ok(Value::Null)
         }

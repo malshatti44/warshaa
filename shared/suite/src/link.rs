@@ -167,6 +167,10 @@ fn let_it_come_forward() {
 fn let_it_come_forward() {}
 
 fn start(exe: &Path) -> std::io::Result<()> {
+    start_with(exe, None)
+}
+
+fn start_with(exe: &Path, env: Option<(&str, &str)>) -> std::io::Result<()> {
     let mut c = if exe.extension().is_some_and(|e| e == "app") {
         let mut c = std::process::Command::new("open");
         c.arg("-a").arg(exe);
@@ -179,6 +183,9 @@ fn start(exe: &Path) -> std::io::Result<()> {
         if std::env::var_os("APPIMAGE").is_some() {
             c.env_remove(k);
         }
+    }
+    if let Some((k, v)) = env {
+        c.env(k, v);
     }
     c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     c.spawn().map(|_| ())
@@ -199,6 +206,11 @@ pub fn find(app: &App) -> Option<PathBuf> {
 /// The hub that installs the apps.
 pub fn hub() -> Option<PathBuf> {
     find(&App { id: "warsha", en: "Warsha", ..crate::apps::APPS[0] })
+}
+
+/// Open the hub on its page for linking the apps to Claude, ChatGPT and Gemini.
+pub fn open_hub_ai() -> bool {
+    hub().is_some_and(|p| start_with(&p, Some(("WARSHA_OPEN", "ai"))).is_ok())
 }
 
 /// Open the hub, for an app that isn't installed yet.
