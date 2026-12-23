@@ -10,7 +10,7 @@ mod ui;
 /// Arabic (تعريب وتطوير: محمد الشطي — malshatti.com): the menu tree and the panels.
 mod ar;
 use wamda_engine::menus::MenuEntry;
-pub(crate) use ui::{current, set_current, tr, tr_args};
+pub(crate) use ui::{current, set_current, tr, tr_args, verbatim};
 
 /// Warsha assistant: a command's label in Arabic (the menu tree's row, else the panels'), whatever
 /// the interface language, so Arabic requests find the command.

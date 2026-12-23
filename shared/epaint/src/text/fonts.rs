@@ -610,6 +610,11 @@ impl nohash_hasher::IsEnabled for FontFaceKey {}
 pub(super) struct CachedFamily {
     pub fonts: Vec<FontFaceKey>,
 
+    /// The bundled Arabic face. It draws the Arabic letters the family's own first face lacks,
+    /// ahead of the other fallbacks: an installed font an app adds for another script (a broad
+    /// CJK or bitmap face) may hold Arabic letters that never join.
+    pub arabic: Option<FontFaceKey>,
+
     /// Lazily calculated.
     pub characters: Option<BTreeMap<char, Vec<String>>>,
 
@@ -629,9 +634,15 @@ pub(super) struct CachedFamily {
     pub face_cache: ahash::HashMap<char, FontFaceKey>,
 }
 
+/// Letters and marks of the Arabic script, with its presentation forms.
+fn is_arabic(c: char) -> bool {
+    matches!(c, '\u{0600}'..='\u{06ff}' | '\u{0750}'..='\u{077f}' | '\u{08a0}'..='\u{08ff}' | '\u{fb50}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}')
+}
+
 impl CachedFamily {
     fn new(
         fonts: Vec<FontFaceKey>,
+        arabic: Option<FontFaceKey>,
         fonts_by_id: &mut nohash_hasher::IntMap<FontFaceKey, FontFace>,
     ) -> Self {
         const PRIMARY_REPLACEMENT_CHAR: char = '◻'; // white medium square
@@ -640,6 +651,7 @@ impl CachedFamily {
         if fonts.is_empty() {
             return Self {
                 fonts,
+                arabic,
                 characters: None,
                 replacement_face_key: FontFaceKey::INVALID,
                 replacement_char: PRIMARY_REPLACEMENT_CHAR,
@@ -649,6 +661,7 @@ impl CachedFamily {
 
         let mut slf = Self {
             fonts,
+            arabic,
             characters: None,
             replacement_face_key: FontFaceKey::INVALID,
             replacement_char: PRIMARY_REPLACEMENT_CHAR,
@@ -683,7 +696,9 @@ impl CachedFamily {
         c: char,
         fonts_by_id: &mut nohash_hasher::IntMap<FontFaceKey, FontFace>,
     ) -> Option<FontFaceKey> {
-        for font_key in &self.fonts {
+        let arabic = self.arabic.filter(|_| is_arabic(c));
+        let (first, rest) = self.fonts.split_at(self.fonts.len().min(1));
+        for font_key in first.iter().chain(arabic.as_ref()).chain(rest) {
             let font_face = fonts_by_id.get_mut(font_key).expect("Nonexistent font ID");
             if font_face.glyph_id_resolution(c).is_some() {
                 return Some(*font_key);
@@ -1093,7 +1108,7 @@ impl FontsImpl {
             }
             let fonts = keys;
 
-            CachedFamily::new(fonts, &mut self.fonts_by_id)
+            CachedFamily::new(fonts, arabic, &mut self.fonts_by_id)
         });
         Font {
             fonts_by_id: &mut self.fonts_by_id,
@@ -1370,6 +1385,27 @@ mod tests {
     use crate::{Stroke, text::TextFormat};
     use ecolor::Color32;
     use emath::Align;
+
+    #[test]
+    fn arabic_letters_use_the_bundled_face_before_other_fallbacks() {
+        // An installed face an app added for another script, which also holds Arabic letters.
+        let mut definitions = FontDefinitions::default();
+        definitions.font_data.insert(
+            "system-other".to_owned(),
+            std::sync::Arc::new(FontData::from_static(ARABIC_FALLBACK_FACES[1].1)),
+        );
+        let stack = definitions.families.entry(FontFamily::Proportional).or_default();
+        stack.push("system-other".to_owned());
+        let mut fonts = FontsImpl::new(TextOptions::default(), definitions);
+        let bundled = fonts.arabic_fallback[0].expect("bundled face");
+        let other = fonts.fonts_by_name["system-other"];
+        let mut font = fonts.font(&FontFamily::Proportional);
+        for c in "ابتثجحخدذرزسشصضطظعغفقكلمنهويءآأؤإئةى،؟".chars() {
+            assert_eq!(font.resolve_face(c), bundled, "{c}");
+        }
+        // Latin keeps the family's own face.
+        assert!(![bundled, other].contains(&font.resolve_face('A')));
+    }
 
     fn jobs() -> Vec<LayoutJob> {
         vec![

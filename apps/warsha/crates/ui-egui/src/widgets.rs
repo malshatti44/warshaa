@@ -20,9 +20,14 @@ pub fn tone_color(t: &Tokens, tone: Tone) -> Color32 {
     }
 }
 
+/// Arabic letters join, so space between them would pull a word apart.
+fn spacing_for(text: &str, spacing: f32) -> f32 {
+    if text.chars().any(|c| matches!(c, '\u{0600}'..='\u{06ff}')) { 0.0 } else { spacing }
+}
+
 /// `text` laid out upper case in `family`, `spacing` points between letters.
 pub fn caps(ui: &Ui, text: &str, size: f32, family: egui::FontFamily, spacing: f32, color: Color32) -> Arc<Galley> {
-    let format = egui::TextFormat { font_id: egui::FontId::new(size, family), color, extra_letter_spacing: spacing, ..Default::default() };
+    let format = egui::TextFormat { font_id: egui::FontId::new(size, family), color, extra_letter_spacing: spacing_for(text, spacing), ..Default::default() };
     ui.painter().layout_job(egui::text::LayoutJob::single_section(text.to_uppercase(), format))
 }
 
@@ -57,7 +62,7 @@ pub fn hud_elided(ui: &mut Ui, text: &str, color: Color32, max_width: f32) -> Re
     let format = egui::TextFormat {
         font_id: egui::FontId::new(theme::HUD_SIZE, theme::mono()),
         color,
-        extra_letter_spacing: theme::HUD_SPACING,
+        extra_letter_spacing: spacing_for(text, theme::HUD_SPACING),
         ..Default::default()
     };
     let mut job = egui::text::LayoutJob::single_section(text.to_uppercase(), format);

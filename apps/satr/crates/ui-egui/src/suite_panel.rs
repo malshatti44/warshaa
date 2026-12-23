@@ -63,7 +63,7 @@ pub fn home(app: &mut WordApp, ui: &mut egui::Ui, rect: egui::Rect) {
 
 fn act(app: &mut WordApp, ctx: &egui::Context, action: Action) {
     let done = match action {
-        Action::New("") => app.run("file.new", json!({})).map(|_| ()),
+        Action::New("") => app.run("file.new", if arabic() { json!({"rtl": true}) } else { json!({}) }).map(|_| ()),
         Action::New(template) => {
             let template = if arabic() { format!("{template}-ar") } else { template.to_string() };
             app.run("file.new", json!({"template": template})).map(|_| ())

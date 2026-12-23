@@ -1,0 +1,454 @@
+# Arabic for panel titles, columns, dialogs and tooltips drawn from plain English: English <TAB> Arabic.
+Apply To:	تطبيق على:
+Spatial Path	المسار المكاني
+Temporal Path	المسار الزمني
+Noise Type:	نوع التشويش:
+Dimension:	البعد:
+All the Same	الكل متماثل
+All Independently	كل واحد على حدة
+Frequency:	التردد:
+Magnitude:	المقدار:
+Apply	تطبيق
+Temporal Graph	الرسم الزمني
+Tolerance:	السماحية:
+Capture speed at:	سرعة الالتقاط:
+Smoothing:	التنعيم:
+Background	الخلفية
+Cancel Capture	إلغاء الالتقاط
+Start Capture	بدء الالتقاط
+Select a layer to sketch its motion	حدد طبقة لترسم حركتها
+Quality:	الجودة:
+Curve	منحنى
+Create Camera	إنشاء كاميرا
+Square Pixels	بكسلات مربعة
+Preset Name	اسم الإعداد المسبق
+Composition Name	اسم التركيبة
+Basic	أساسي
+Advanced	متقدم
+Save Preset	حفظ الإعداد المسبق
+Delete Preset	حذف الإعداد المسبق
+Frame Rate presets	معدلات إطارات جاهزة
+Background Color	لون الخلفية
+Anchor	نقطة الارتكاز
+Shutter Angle	زاوية الغالق
+Shutter Phase	طور الغالق
+Samples Per Frame	العينات لكل إطار
+Adaptive Sample Limit	حد العينات التكيفي
+Renderer	محرك التصيير
+Select a layer with a Subtract mask	حدد طبقة عليها قناع طرح
+Alpha Expansion:	توسيع ألفا:
+Fill Method:	طريقة التعبئة:
+Object	كائن
+Surface	سطح
+Edge Blend	مزج الحواف
+Lighting Correction:	تصحيح الإضاءة:
+Subtle	خفيف
+Moderate	متوسط
+Strong	قوي
+Range:	النطاق:
+Entire Duration	كامل المدة
+Reference Frame:	الإطار المرجعي:
+Use Current Time	استخدام الوقت الحالي
+Generate Fill Layer	إنشاء طبقة التعبئة
+Select the layer to fill first	حدد أولًا الطبقة المراد تعبئتها
+Delete Items	حذف العناصر
+Null Settings	إعدادات الكائن الفارغ
+Composition Settings	إعدادات التركيبة
+Choose Name	اختيار اسم
+Lock Aspect Ratio	قفل نسبة الأبعاد
+Command Palette	لوحة الأوامر
+Camera Settings	إعدادات الكاميرا
+Light Settings	إعدادات الضوء
+Analyze	تحليل
+Analysis complete	اكتمل التحليل
+Waiting to analyze	بانتظار التحليل
+Not analyzed: click Analyze	لم يُحلل: انقر «تحليل»
+Pencil	قلم رصاص
+Curve mode	وضع المنحنى
+Reset curve	إعادة ضبط المنحنى
+Curves	المنحنيات
+Drag to draw the curve	اسحب لرسم المنحنى
+Input Black	أسود الإدخال
+Input White	أبيض الإدخال
+Output Black	أسود الإخراج
+Output White	أبيض الإخراج
+No effects. Drag one from Effects & Presets.	لا توجد مؤثرات. اسحب مؤثرًا من «المؤثرات والإعدادات المسبقة».
+Effect name	اسم المؤثر
+About	حول
+Remove from Favorites	إزالة من المفضلة
+Search effects and presets	البحث في المؤثرات والإعدادات المسبقة
+Search	بحث
+Show Animation Presets	إظهار إعدادات الحركة المسبقة
+Categories	الفئات
+Alphabetical	أبجدي
+Recently Used	المستخدمة مؤخرًا
+User Presets	إعدادات المستخدم المسبقة
+Select a layer to apply to	حدد طبقة للتطبيق عليها
+Drag properties here	اسحب الخصائص إلى هنا
+Font Control	التحكم في الخط
+Uniform Scale	تحجيم منتظم
+Add Media Replacement	إضافة استبدال وسائط
+Export Template	تصدير القالب
+Font	الخط
+Style	النمط
+Top to Bottom	من أعلى إلى أسفل
+Left to Right	من اليسار إلى اليمين
+Layers	الطبقات
+Solids	الألوان الصلبة
+Footage panel (empty)	لوحة اللقطات (فارغة)
+Time ruler	مسطرة الوقت
+Pause	إيقاف مؤقت
+Play	تشغيل
+Ripple Insert Edit	إدراج مع الإزاحة
+Overlay Edit	إدراج بالتراكب
+Force alphabetical order	فرض الترتيب الأبجدي
+Frame rate (fps)	معدل الإطارات (إطار/ث)
+Import Kind	نوع الاستيراد
+Page	الصفحة
+Delay (s)	التأخير (ث)
+Amount (%)	المقدار (%)
+Speed (%)	السرعة (%)
+Smoothing	التنعيم
+Show Mesh	إظهار الشبكة
+Orientation	الاتجاه
+Degrees	الدرجات
+Opacity (%)	العتامة (%)
+Scale X (%)	المقياس س (%)
+Scale Y (%)	المقياس ص (%)
+Rotation (degrees)	الدوران (بالدرجات)
+Move X	النقل س
+Move Y	النقل ص
+Mask Feather	تنعيم حواف القناع
+Feather (pixels)	التنعيم (بكسل)
+Mask Opacity	عتامة القناع
+Mask Expansion	توسيع القناع
+Expansion (pixels)	التوسيع (بكسل)
+Mask Shape	شكل القناع
+Width	العرض
+Height	الارتفاع
+Shape	الشكل
+Rectangle	مستطيل
+Ellipse	قطع ناقص
+Auto-Orientation	توجيه تلقائي
+Orient Along Path	التوجيه على المسار
+Orient Towards Camera	التوجيه نحو الكاميرا
+Orient Towards Point of Interest	التوجيه نحو نقطة الاهتمام
+Go to Time	الانتقال إلى وقت
+Frame	الإطار
+Add Guide	إضافة دليل
+Vertical	عمودي
+Horizontal	أفقي
+Position (pixels)	الموضع (بكسل)
+New Composition from Selection	تركيبة جديدة من التحديد
+Single Composition	تركيبة واحدة
+Multiple Compositions	عدة تركيبات
+Use Dimensions From	استخدام أبعاد
+Still Duration (seconds)	مدة الصورة الثابتة (بالثواني)
+Sequence Layers	تسلسل الطبقات
+Overlap	التداخل
+Duration (seconds)	المدة (بالثواني)
+Transition	الانتقال
+Dissolve Front Layer	تلاشي الطبقة الأمامية
+Cross Dissolve Front and Back Layers	تلاشٍ متقاطع بين الطبقتين
+Ignore	تجاهل
+Guess	تخمين
+Invert Alpha	عكس ألفا
+Assume this frame rate	اعتماد معدل الإطارات هذا
+Separate Fields	فصل الحقول
+Upper Field First	الحقل العلوي أولًا
+Lower Field First	الحقل السفلي أولًا
+Pixel Aspect Ratio	نسبة أبعاد البكسل
+Loop (times)	التكرار (مرات)
+Start Timecode	رمز وقت البداية
+Project Settings	إعدادات المشروع
+Depth	العمق
+Time display style	نمط عرض الوقت
+Timecode	رمز الوقت
+Frames	الإطارات
+Color engine	محرك الألوان
+Working space	مساحة العمل اللونية
+Working gamma	جاما العمل
+Output color space	مساحة لون الإخراج
+Video rendering and effects	تصيير الفيديو والمؤثرات
+Time Span	المدى الزمني
+Current Frame	الإطار الحالي
+Work Area	منطقة العمل
+Invert	عكس
+Tolerance (pixels)	السماحية (بكسل)
+Threshold (%)	العتبة (%)
+Apply To New Layer	تطبيق على طبقة جديدة
+Scene Edit Detection	كشف تغيّر المشاهد
+Action	الإجراء
+Create Markers	إنشاء علامات
+Split Layers	تقسيم الطبقات
+Split and Precompose	تقسيم وتركيب مسبق
+Data	البيانات
+Export Adobe Premiere Pro Project	تصدير مشروع Adobe Premiere Pro
+Format	الصيغة
+Precomps	التركيبات المسبقة
+Nested sequences	تسلسلات متداخلة
+Pre-render	تصيير مسبق
+New Placeholder	عنصر نائب جديد
+Placeholder	عنصر نائب
+Frame rate	معدل الإطارات
+Solid Settings	إعدادات اللون الصلب
+Solid	لون صلب
+My Template	قالبي
+Save as Template	حفظ كقالب
+Description	الوصف
+Category	الفئة
+My Templates	قوالبي
+Embed footage files	تضمين ملفات اللقطات
+Embed up to (MB)	التضمين حتى (ميغابايت)
+View Options	خيارات العرض
+Gradient	تدرج
+Location	الموقع
+Value	القيمة
+Edit Value Graph	تحرير رسم القيمة
+Speed	السرعة
+Edit Speed Graph	تحرير رسم السرعة
+Selected	المحدد
+Auto-zoom	تكبير تلقائي
+Fit all graphs to view	ملاءمة كل الرسوم
+Fit Selection	ملاءمة التحديد
+Snap	انجذاب
+Reference	مرجع
+Show Reference Graph	إظهار الرسم المرجعي
+Transform Box	مربع التحويل
+Convert selected keyframes to Hold	تحويل الإطارات المفتاحية المحددة إلى ثابتة
+Convert selected keyframes to Linear	تحويل الإطارات المفتاحية المحددة إلى خطية
+Convert selected keyframes to Auto Bezier	تحويل الإطارات المفتاحية المحددة إلى بيزير تلقائي
+Easy Ease (F9)	تسهيل الحركة (F9)
+Ease In	تسهيل الدخول
+Ease Out	تسهيل الخروج
+Hold	ثابت
+Lock To Time	قفل على الوقت
+Rove Across Time	تنقّل عبر الوقت
+Keyframe Velocity	سرعة الإطار المفتاحي
+Incoming Velocity	سرعة الدخول
+Outgoing Velocity	سرعة الخروج
+Continuous	مستمر
+Keyframe Interpolation	استيفاء الإطار المفتاحي
+Time Stretch	تمديد الوقت
+Layer In-point	نقطة بداية الطبقة
+Layer Out-point	نقطة نهاية الطبقة
+Layer panel (empty)	لوحة الطبقة (فارغة)
+Blending Options	خيارات المزج
+Resume	متابعة
+Start	البداية
+Layer Marker	علامة طبقة
+Composition Marker	علامة تركيبة
+Add Parameter	إضافة معلمة
+Marker	علامة
+Settings…	الإعدادات…
+Delete This Marker	حذف هذه العلامة
+Folder	مجلد
+Comment	تعليق
+First Frame	الإطار الأول
+Previous Frame	الإطار السابق
+Play/Stop	تشغيل/إيقاف
+Next Frame	الإطار التالي
+Last Frame	الإطار الأخير
+Shortcut	الاختصار
+Overlays	الطبقات الفوقية
+Layer Controls	عناصر تحكم الطبقة
+Loop	تكرار
+Cache Before Playback	التخزين المؤقت قبل التشغيل
+Play From	التشغيل من
+Custom Resolution	دقة مخصصة
+Full Screen	ملء الشاشة
+Hide Shy Layers	إخفاء الطبقات الخجولة
+Enable Frame Blending	تفعيل مزج الإطارات
+Enable Motion Blur	تفعيل ضبابية الحركة
+View Options…	خيارات العرض…
+Flow:	التدفق:
+Foreground color	لون المقدمة
+Background color	لون الخلفية
+Swap colors	تبديل الألوان
+Default colors	الألوان الافتراضية
+Mode:	الوضع:
+Channels:	القنوات:
+Erase:	المسح:
+Current Layer	الطبقة الحالية
+Source:	المصدر:
+Aligned	محاذاة
+Brush tip	رأس الفرشاة
+Angle:	الزاوية:
+Roundness:	الاستدارة:
+Hardness:	الصلابة:
+Spacing	التباعد
+Size:	الحجم:
+Pre-compose	تركيب مسبق
+New composition name	اسم التركيبة الجديدة
+Leave all attributes	ترك كل السمات
+Move all attributes	نقل كل السمات
+Adjust composition duration	ضبط مدة التركيبة
+Media Duration	مدة الوسائط
+Frame Rate	معدل الإطارات
+File Path	مسار الملف
+Select an item to see its details	حدد عنصرًا لعرض تفاصيله
+Search project	البحث في المشروع
+Columns (right-click to show or hide)	الأعمدة (انقر بالزر الأيمن للإظهار أو الإخفاء)
+Create a new Folder	إنشاء مجلد جديد
+Create a new Composition	إنشاء تركيبة جديدة
+New Composition…	تركيبة جديدة…
+Import File…	استيراد ملف…
+Layer Transform	تحويل الطبقة
+Reset Transform	إعادة ضبط التحويل
+Text Animation	حركة النص
+Font style	نمط الخط
+Quality: Best	الجودة: الأفضل
+Quality: Draft	الجودة: مسودة
+Skip Existing Files	تخطي الملفات الموجودة
+Loop Forever	تكرار دائم
+Crop: Off	الاقتصاص: معطّل
+Resize: Off	تغيير الحجم: معطّل
+Audio Output: Auto	إخراج الصوت: تلقائي
+Audio Output: On	إخراج الصوت: مفعّل
+Audio Output: Off	إخراج الصوت: معطّل
+Start (s)	البداية (ث)
+Duration (s)	المدة (ث)
+Frames per second	إطار في الثانية
+Crop	اقتصاص
+Resize to	تغيير الحجم إلى
+Choose File…	اختيار ملف…
+Drop compositions to queue	أفلت التركيبات هنا لإضافتها إلى القائمة
+Render	تصيير
+Notify: on	الإشعار: مفعّل
+Notify: off	الإشعار: معطّل
+Comp Name	اسم التركيبة
+Status	الحالة
+Started	وقت البدء
+Render Time	وقت التصيير
+Render Settings:	إعدادات التصيير:
+Output Module:	وحدة الإخراج:
+Output To	الإخراج إلى
+Not yet specified	لم يُحدد بعد
+Click to edit	انقر للتحرير
+Built in	مدمج
+Loading…	جارٍ التحميل…
+Installed	مثبّت
+Not installed	غير مثبّت
+Clear Disk Cache	مسح ذاكرة القرص المؤقتة
+Recover Project	استعادة المشروع
+New name	اسم جديد
+Press keys…	اضغط المفاتيح…
+Save Current as Template…	حفظ الحالي كقالب…
+Delete Template	حذف القالب
+Metrics	قياسي
+Optical	بصري
+Kerning	تقنين الأحرف
+Fill Over Stroke	التعبئة فوق الحد
+Stroke Over Fill	الحد فوق التعبئة
+Fractions	كسور
+Small Caps	أحرف كبيرة صغيرة
+Left-to-Right Text	نص من اليسار إلى اليمين
+Right-to-Left Text	نص من اليمين إلى اليسار
+Text direction	اتجاه النص
+Font family	عائلة الخط
+Search fonts	البحث في الخطوط
+Selection	التحديد
+Horizontal Center	توسيط أفقي
+Vertical Center	توسيط عمودي
+A/V Features	ميزات الصوت والصورة
+Keys	المفاتيح
+Layer Name	اسم الطبقة
+Source Name	اسم المصدر
+Modes	الأوضاع
+Parent & Link	الأصل والربط
+Parent	الأصل
+In	دخول
+Out	خروج
+Stretch	تمديد
+Duration	المدة
+Waveform	شكل الموجة
+Image	صورة
+Image Sequence	تسلسل صور
+Drop footage to create a composition	أفلت لقطة لإنشاء تركيبة
+Graph Editor	محرر الرسم البياني
+Draft 3D	مسودة ثلاثية الأبعاد
+Time navigator	متنقل الوقت
+Work area	منطقة العمل
+Trim In	قص البداية
+Trim Out	قص النهاية
+Building waveform…	جارٍ إنشاء شكل الموجة…
+Add or remove keyframe	إضافة إطار مفتاحي أو إزالته
+Edit Value…	تحرير القيمة…
+Select Equal Keyframes	تحديد الإطارات المفتاحية المتساوية
+Select Previous Keyframes	تحديد الإطارات المفتاحية السابقة
+Select Following Keyframes	تحديد الإطارات المفتاحية التالية
+Keyframe Interpolation…	استيفاء الإطار المفتاحي…
+Keyframe Velocity…	سرعة الإطار المفتاحي…
+Select All Keyframes	تحديد كل الإطارات المفتاحية
+Right-click to create a layer	انقر بالزر الأيمن لإنشاء طبقة
+Solid…	لون صلب…
+Light…	ضوء…
+Camera…	كاميرا…
+Current time indicator	مؤشر الوقت الحالي
+Fill	تعبئة
+Gradient Fill	تعبئة متدرجة
+Gradient Stroke	حد متدرج
+Merge Paths	دمج المسارات
+Offset Paths	إزاحة المسارات
+Repeater	مكرر
+Round Corners	تدوير الزوايا
+Trim Paths	قص المسارات
+Animate:	تحريك:
+Animate text	تحريك النص
+Remove Expression	إزالة التعبير
+Layer Settings…	إعدادات الطبقة…
+Freeze on Last Frame	تجميد على الإطار الأخير
+Pre-compose…	تركيب مسبق…
+Warp Stabilizer	مثبّت الاهتزاز
+Motion Source:	مصدر الحركة:
+Current Track:	المسار الحالي:
+Track Type:	نوع التتبع:
+Motion Target:	هدف الحركة:
+Edit Target...	تحرير الهدف...
+Options...	خيارات...
+Analyze:	تحليل:
+Track Mask:	تتبع القناع:
+Method:	الطريقة:
+Track:	تتبع:
+Track Name	اسم المسار
+Stop Tracking	إيقاف التتبع
+Revert Project	إعادة المشروع إلى آخر حفظ
+Unsaved Changes	تغييرات غير محفوظة
+Region of interest	منطقة الاهتمام
+New shape layer	طبقة شكل جديدة
+New Composition From Footage	تركيبة جديدة من لقطة
+Vertical ruler	المسطرة العمودية
+Horizontal ruler	المسطرة الأفقية
+Magnification	التكبير
+Resolution/Down Sample Factor	الدقة / عامل التصغير
+Adjust Exposure	ضبط التعريض
+Snapshot taken	أُخذت لقطة
+Fast Previews	معاينات سريعة
+Current time	الوقت الحالي
+Composition viewer (click to make it active)	عارض التركيبة (انقر لتنشيطه)
+Selection Tool	أداة التحديد
+Hand Tool	أداة اليد
+Zoom Tool	أداة التكبير
+Rotation Tool	أداة الدوران
+Pan Behind (Anchor Point) Tool	أداة نقطة الارتكاز
+Rectangle Tool	أداة المستطيل
+Rounded Rectangle Tool	أداة المستطيل بزوايا دائرية
+Ellipse Tool	أداة القطع الناقص
+Polygon Tool	أداة المضلع
+Star Tool	أداة النجمة
+Pen Tool	أداة القلم
+Horizontal Type Tool	أداة النص الأفقي
+Vertical Type Tool	أداة النص العمودي
+Brush Tool	أداة الفرشاة
+Clone Stamp Tool	أداة ختم الاستنساخ
+Eraser Tool	أداة الممحاة
+Roto Brush Tool	أداة فرشاة العزل
+Workspaces	مساحات العمل
+Tool Creates Shape	الأداة تنشئ شكلًا
+Tool Creates Mask	الأداة تنشئ قناعًا
+Blend Mode	وضع المزج
+More tabs	تبويبات أخرى
+Unlock	إلغاء القفل
+New Workspace	مساحة عمل جديدة
+Edit Workspaces	تحرير مساحات العمل
+Open	فتح
