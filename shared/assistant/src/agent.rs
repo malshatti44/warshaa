@@ -543,6 +543,9 @@ impl Worker {
             if !calls.is_empty() {
                 msg["tool_calls"] = Value::Array(calls.clone());
             }
+            if let Some(blocks) = reply.get(llm::CLAUDE_BLOCKS) {
+                msg[llm::CLAUDE_BLOCKS] = blocks.clone();
+            }
             self.messages.push(msg);
             if calls.is_empty() {
                 self.send(Event::Answer(clean(&said)));
@@ -615,8 +618,12 @@ impl Worker {
 }
 
 /// Pictures from earlier turns become a short note (they are large and the model has seen them).
+/// Claude's thinking from those turns goes with them: it is tied to the conversation as it was.
 fn forget_old_pictures(messages: &mut [Value]) {
     for m in messages.iter_mut() {
+        if let Some(o) = m.as_object_mut() {
+            o.remove(llm::CLAUDE_BLOCKS);
+        }
         if m["role"] == "user" && m["content"].is_array() {
             m["content"] = json!("(a picture from earlier)");
         }

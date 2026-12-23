@@ -109,7 +109,17 @@ fn services() -> Services {
             };
             d.pick_file().map(|p| p.to_string_lossy().to_string())
         })),
-        pick_save: Some(Box::new(|name: &str| rfd::FileDialog::new().set_file_name(name).save_file().map(|p| p.to_string_lossy().to_string()))),
+        pick_save: Some(Box::new(|name: &str| {
+            let d = rfd::FileDialog::new().set_file_name(name);
+            // The suggested name's own format first; a deck can be saved in either.
+            let d = match name.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
+                Some("pptx" | "minbar") => d.add_filter("PowerPoint", &["pptx"]).add_filter("Minbar", &["minbar"]),
+                Some("pdf") => d.add_filter("PDF", &["pdf"]),
+                Some("png") => d.add_filter("PNG", &["png"]),
+                _ => d,
+            };
+            d.save_file().map(|p| p.to_string_lossy().to_string())
+        })),
         read: Some(Box::new(|p: &str| std::fs::read(p).map_err(|e| e.to_string()))),
         write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))),
         clipboard_image: Some(Box::new(|| {

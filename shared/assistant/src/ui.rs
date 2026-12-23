@@ -629,7 +629,7 @@ fn gb(bytes: u64, arabic: bool) -> String {
 /// A sensible model from a provider's list when the saved one isn't offered.
 fn pick_default(p: Provider, list: &[String]) -> Option<String> {
     let prefs: &[&str] = match p {
-        Provider::Claude => &["claude-sonnet", "claude-haiku", "claude"],
+        Provider::Claude => &["claude-opus-5-6", "claude-opus", "claude-sonnet", "claude"],
         Provider::OpenAi => &["gpt-5-mini", "gpt-5", "gpt-4.1-mini", "gpt-4o-mini", "gpt"],
         Provider::Gemini => &["gemini-2.5-flash", "flash", "gemini"],
         Provider::Local => &[],
