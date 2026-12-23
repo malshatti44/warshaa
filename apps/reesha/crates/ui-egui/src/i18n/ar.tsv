@@ -138,7 +138,7 @@
 	Expand Appearance	توسيع المظهر
 	Crop Image	اقتصاص الصورة
 	Mask	قناع
-	Rasterize…	تنقيط…
+	Rasterize…	تحويل إلى نقطي…
 	Create Gradient Mesh…	إنشاء شبكة متدرجة…
 	Create Object Mosaic…	إنشاء فسيفساء كائنات…
 	Vector Halftone…	نقاط طباعة متجهية…
@@ -148,7 +148,7 @@
 	Slice	شريحة
 	Make	إنشاء
 	Make and Expand	الإنشاء والتوسيع
-	Release	تحرير
+	Release	إلغاء
 	Create from Guides	الإنشاء من الأدلة
 	Create from Selection	إنشاء من التحديد
 	Duplicate Slice	تكرار الشريحة
@@ -197,7 +197,7 @@
 	Edit Envelope	تحرير المغلّف
 	Perspective	المنظور
 	Attach to Active Plane	الإرفاق بالمستوى النشط
-	Release with Perspective	التحرير مع المنظور
+	Release with Perspective	الفك مع المنظور
 	Move Plane to Match Object	نقل المستوى لمطابقة الكائن
 	Edit Text	تحرير النص
 	Live Paint	الطلاء الحي
@@ -276,7 +276,7 @@
 	Type on a Path Options…	خيارات الكتابة على مسار…
 	Threaded Text	نص مترابط
 	Create	إنشاء
-	Release Selection	تحرير التحديد
+	Release Selection	فك التحديد
 	Remove Threading	إزالة الترابط
 	Fit Headline	ملاءمة العنوان
 	Find Font…	البحث عن خط…
@@ -372,10 +372,10 @@
 	Exclude	استبعاد
 	Subtract	طرح
 	Minus Back	طرح الخلفية
-	Divide	قسمة
-	Trim	حدود التشذيب
+	Divide	تقسيم
+	Trim	تشذيب
 	Crop	قص
-	Outline	مخطط
+	Outline	الحدود الخارجية
 	Stylize	الأسلبة
 	Round Corners…	زوايا مستديرة…
 	Scribble…	خربشة…
@@ -457,7 +457,7 @@
 	Lock Guides	قفل الأدلة
 	Unlock Guides	إلغاء قفل الأدلة
 	Make Guides	إنشاء أدلة
-	Release Guides	تحرير الأدلة
+	Release Guides	فك الأدلة
 	Clear Guides	مسح الأدلة
 	Smart Guides	أدلة ذكية
 	Perspective Grid	شبكة المنظور
@@ -596,7 +596,7 @@
 	Isolate Selected Group	عزل المجموعة المحددة
 	Exit Isolation Mode	الخروج من وضع العزل
 	Make Clipping Mask	إنشاء قناع قص
-	Release Clipping Mask	تحرير قناع القص
+	Release Clipping Mask	فك قناع القص
 	Make Compound Path	إنشاء مسار مركب
 	Release Compound Path	فك المسار المركب
 	Select All	تحديد الكل
@@ -663,7 +663,7 @@
 	The dialog was closed before its file dialog answered	أُغلق مربع الحوار قبل أن يجيب مربع حوار الملفات
 	Shaper	المُشكِّل
 	Expand Shaper Group	توسيع مجموعة المُشكِّل
-	Release Shaper Group	تحرير مجموعة المُشكِّل
+	Release Shaper Group	فك مجموعة المُشكِّل
 	Select Shaper Face	تحديد وجه المُشكِّل
 	Constrain	تقييد
 	Free Transform	تحويل حر
@@ -1090,7 +1090,7 @@ lighting	Light	الضوء
 	Selection Tool	أداة التحديد
 	Shape Builder Tool	أداة بناء الأشكال
 	Shaper Tool	أداة المُشكِّل
-	Shear Tool	أداة القص المائل
+	Shear Tool	أداة الإمالة
 	Slice Selection Tool	أداة تحديد الشرائح
 	Slice Tool	أداة الشريحة
 	Smooth Tool	أداة التنعيم
@@ -1163,7 +1163,7 @@ lighting	Light	الضوء
 	No options	لا توجد خيارات
 	No Selection	لا يوجد تحديد
 	Offset X	الإزاحة X
-	Opacity: 50% Multiply	العتامة: 50% ضرب
+	Opacity: 50% Multiply	العتامة: 50% مضاعفة
 	Opacity: Default	العتامة: افتراضي
 	Opacity: {value}	العتامة: {value}
 	Rectangle: Sunshine	مستطيل: إشراق
@@ -1500,7 +1500,7 @@ lighting	Light	الضوء
 	Make Compound Shape	إنشاء شكل مركّب
 	Pathfinder Options…	خيارات مستكشف المسارات…
 	Pathfinders:	مستكشفات المسارات:
-	Release Compound Shape	تحرير الشكل المركّب
+	Release Compound Shape	فك الشكل المركّب
 	Repeat Pathfinder	تكرار مستكشف المسارات
 	Repeat {name}	تكرار {name}
 	Trap…	التراكب اللوني…
@@ -1653,7 +1653,7 @@ lighting	Light	الضوء
 	Export All…	تصدير الكل…
 	Export Selected CSS…	تصدير CSS المحدد…
 	No selection	لا يوجد تحديد
-	Rasterize Unsupported Art	تنقيط العمل الفني غير المدعوم
+	Rasterize Unsupported Art	التحويل إلى نقطي: العمل الفني غير المدعوم
 	Unnamed Objects	الكائنات بلا اسم
 	Width and Height	العرض والارتفاع
 	Add New	إضافة جديد
@@ -2741,8 +2741,8 @@ theme	Appearance	المظهر
 	Merge Selected	دمج المحدد
 	Outline Others	مخطط الأخرى
 	Preview All Layers	معاينة كل الطبقات
-	Release to Layers (Build)	التحرير إلى طبقات (بناء)
-	Release to Layers (Sequence)	التحرير إلى طبقات (تسلسل)
+	Release to Layers (Build)	الفك إلى طبقات (بناء)
+	Release to Layers (Sequence)	الفك إلى طبقات (تسلسل)
 	Reverse Order	عكس الترتيب
 	Show All Layers	إظهار كل الطبقات
 	Unlock All Layers	إلغاء قفل كل الطبقات
@@ -2795,7 +2795,7 @@ theme	Appearance	المظهر
 	View Opacity Mask	عرض قناع العتامة
 	New Opacity Masks Are Clipping	أقنعة العتامة الجديدة قاصّة
 	New Opacity Masks Are Inverted	أقنعة العتامة الجديدة معكوسة
-	Rasterize	تنقيط
+	Rasterize	تحويل إلى نقطي
 	Transform Each	تحويل كل واحد
 	New Art Appearance	مظهر العمل الفني الجديد
 	New Art Has Basic Appearance	العمل الفني الجديد بمظهر أساسي
@@ -2830,7 +2830,7 @@ theme	Appearance	المظهر
 	Opacity Mask Options	خيارات قناع العتامة
 	Page Isolated Blending	مزج معزول للصفحة
 	Page Knockout Group	مجموعة إسقاط للصفحة
-	Release Opacity Mask	تحرير قناع العتامة
+	Release Opacity Mask	فك قناع العتامة
 	Transparency Info	معلومات الشفافية
 	Unlink Opacity Mask	فك ربط قناع العتامة
 	Overprint	الطباعة الفوقية
@@ -3034,7 +3034,7 @@ theme	Appearance	المظهر
 	Templates Folder	مجلد القوالب
 	Tile Edge Color	لون حافة البلاطة
 	Tolerance	التفاوت
-	Tracking	التتبع
+	Tracking	تباعد الأحرف
 	Transform Panel	لوحة التحويل
 	Transform Pattern Tiles	تحويل بلاطات النقش
 	Transform Tools	أدوات التحويل
@@ -3189,7 +3189,7 @@ axis	Both	كلاهما
 	Color Mode	وضع الألوان
 	Templates	القوالب
 	Halo	هالة
-	Multiply	ضرب
+	Multiply	مضاعفة
 	Red	أحمر
 	Grays	الرماديات
 	Color Group	مجموعة الألوان
@@ -3587,8 +3587,8 @@ effect	Regular	عادي
 @msg	Packaged {n} file(s) in {folder}{note}	حُزم {n} ملف في {folder}{note}
 @msg	Packaged {n} file(s){note}	حُزم {n} ملف{note}
 @msg	Preview in Browser needs the desktop app (the web downloads files instead)	المعاينة في المتصفح تحتاج تطبيق سطح المكتب (نسخة الويب تنزّل الملفات بدلاً من ذلك)
-@msg	Release Guides: no guides	تحرير الأدلة: لا توجد أدلة
-@msg	Release: no layer to put the rectangle in	التحرير: لا توجد طبقة لوضع المستطيل فيها
+@msg	Release Guides: no guides	فك الأدلة: لا توجد أدلة
+@msg	Release: no layer to put the rectangle in	الفك: لا توجد طبقة لوضع المستطيل فيها
 @msg	Replace Spine: select a blend and a path	استبدال العمود الفقري: حدد مزجاً ومساراً
 @msg	select two or more objects to distribute	حدد كائنين أو أكثر للتوزيع
 @msg	select paths or anchor points	حدد مسارات أو نقاط ارتكاز
@@ -4505,8 +4505,8 @@ mark-style	Japanese	ياباني
 	Pixel	بكسل
 	Points:	النقاط:
 	Purple	بنفسجي
-	Release Image Trace	تحرير تتبّع الصورة
-	Release Text Wrap	تحرير التفاف النص
+	Release Image Trace	فك تتبّع الصورة
+	Release Text Wrap	فك التفاف النص
 	RGB	RGB
 	Rotate View	تدوير العرض
 	Scissors	المقص
